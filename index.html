@@ -89,34 +89,33 @@ textarea#promptInput:focus { border-color: var(--p); }
     <div class="brand"><span>AI</span> AIbox</div>
   </div>
   <div class="hdr-controls">
-    <select id="modelSelect" class="model-sel" onchange="saveSelectedModel()">
+        <select id="modelSelect" class="model-sel" onchange="saveSelectedModel()">
       <optgroup label="🚀 Мульти-режим (ответы во вкладках)">
         <option value="multi|all">🚀 Все выбранные модели (во вкладках)</option>
       </optgroup>
-      <optgroup label="⚡ Groq (Бесплатно, мгновенно)">
-        <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B — 📝 Текстовая, быстрая</option>
-        <option value="groq|qwen-2.5-coder-32b">Qwen 2.5 Coder 32B — 💻 Для программирования</option>
-        <option value="groq|deepseek-r1-distill-llama-70b">DeepSeek R1 70B — 🧠 Логика и поиск багов</option>
-      </optgroup>
-      <optgroup label="🔥 Mistral AI (Бесплатно)">
-        <option value="mistral|mistral-large-latest">Mistral Large — 📝 Продвинутая текстовая</option>
-        <option value="mistral|codestral-latest">Codestral — 💻 Узко для программирования</option>
-      </optgroup>
-      <optgroup label="🟣 Яндекс Алиса / YandexGPT">
+      <optgroup label="🟣 Яндекс Алиса / YandexGPT (Работает!)">
         <option value="yandex|aliceai-llm/latest">Алиса AI LLM — 📝 Текстовая (лучший русский)</option>
         <option value="yandex|yandexgpt/latest">YandexGPT Pro — 📝 Деловые тексты и сводки</option>
       </optgroup>
-      <optgroup label="🟢 GitHub Models (GPT-4o, DeepSeek R1)">
-        <option value="github|openai/gpt-4o">GPT-4o — 🏆 Самая продвинутая универсальная</option>
-        <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 — 🏆 Самая продвинутая для логики/кода</option>
+      <optgroup label="⚡ Groq (Актуальные модели 2026)">
+        <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 🏆 Мощная для логики и кода</option>
+        <option value="groq|qwen/qwen3.8-27b">Qwen 3.8 27B — 💻 Для программирования и текстов</option>
+        <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Сверхбыстрая текстовая</option>
       </optgroup>
-      <optgroup label="🔵 Google Gemini">
-        <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash — ⚡ Быстрая для больших файлов</option>
-        <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro — 🏆 Самая продвинутая для проектов</option>
+      <optgroup label="🔵 Google Gemini (Актуальные модели 2026)">
+        <option value="gemini|gemini-3.5-flash-lite">Gemini 3.5 Flash Lite — ⚡ Быстрая для больших файлов</option>
+        <option value="gemini|gemini-3.8-flash">Gemini 3.8 Flash — 🏆 Продвинутая для проектов</option>
+      </optgroup>
+      <optgroup label="🔥 Mistral AI (Бесплатный тариф)">
+        <option value="mistral|mistral-small-latest">Mistral Small — 📝 Быстрая текстовая</option>
+        <option value="mistral|open-mistral-nemo">Mistral Nemo — 💻 Универсальная (код и текст)</option>
+      </optgroup>
+      <optgroup label="🟢 GitHub Models">
+        <option value="github|openai/gpt-4o">GPT-4o — 🏆 Самая продвинутая универсальная</option>
+        <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 — 🏆 Логика и сложный код</option>
       </optgroup>
       <optgroup label="🟠 OpenRouter">
         <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free — 💻 Сильная для кода и текстов</option>
-        <option value="openrouter|deepseek/deepseek-r1:free">DeepSeek R1 Free — 🧠 Глубокий анализ и код</option>
       </optgroup>
     </select>
     <button class="icon-btn" onclick="openSettings()">⚙️ Ключи</button>
@@ -215,18 +214,17 @@ var STORAGE_KEY = 'aibox_data_v3';
 var DEFAULT_PROXY = 'https://google.com';
 
 var ALL_MODELS_CATALOG = [
-  { val: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B — 📝 Текстовая (Groq)', provider: 'groq' },
-  { val: 'groq|qwen-2.5-coder-32b', label: 'Qwen 2.5 Coder — 💻 Для кода (Groq)', provider: 'groq' },
-  { val: 'groq|deepseek-r1-distill-llama-70b', label: 'DeepSeek R1 70B — 🧠 Логика (Groq)', provider: 'groq' },
-  { val: 'mistral|mistral-large-latest', label: 'Mistral Large — 📝 Текстовая (Mistral)', provider: 'mistral' },
-  { val: 'mistral|codestral-latest', label: 'Codestral — 💻 Для кода (Mistral)', provider: 'mistral' },
   { val: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM — 📝 Рус. текст (Yandex)', provider: 'yandex' },
   { val: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro — 📝 Текстовая (Yandex)', provider: 'yandex' },
+  { val: 'groq|openai/gpt-oss-120b', label: 'GPT-OSS 120B — 🏆 Логика и код (Groq)', provider: 'groq' },
+  { val: 'groq|qwen/qwen3.8-27b', label: 'Qwen 3.8 27B — 💻 Для кода (Groq)', provider: 'groq' },
+  { val: 'groq|openai/gpt-oss-20b', label: 'GPT-OSS 20B — ⚡ Быстрая (Groq)', provider: 'groq' },
+  { val: 'gemini|gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite — ⚡ Быстрая (Google)', provider: 'gemini' },
+  { val: 'gemini|gemini-3.8-flash', label: 'Gemini 3.8 Flash — 🏆 Для проектов (Google)', provider: 'gemini' },
+  { val: 'mistral|mistral-small-latest', label: 'Mistral Small — 📝 Текстовая (Mistral)', provider: 'mistral' },
+  { val: 'mistral|open-mistral-nemo', label: 'Mistral Nemo — 💻 Код и текст (Mistral)', provider: 'mistral' },
   { val: 'github|openai/gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)', provider: 'github' },
-  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 — 🏆 Логика и код (GitHub)', provider: 'github' },
-  { val: 'gemini|gemini-2.5-flash', label: 'Gemini 2.5 Flash — ⚡ Быстрая (Google)', provider: 'gemini' },
-  { val: 'gemini|gemini-2.5-pro', label: 'Gemini 2.5 Pro — 🏆 Для проектов (Google)', provider: 'gemini' },
-  { val: 'openrouter|deepseek/deepseek-chat-v3-0324:free', label: 'DeepSeek V3 — 💻 Код и текст (OpenRouter)', provider: 'openrouter' }
+  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 — 🏆 Логика и код (GitHub)', provider: 'github' }
 ];
 
 var appData = {
@@ -903,16 +901,16 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     return resYx.data.result.alternatives.at(0).message.text;
   }
 
-  if (provider === 'github') {
-    var ghHost = ['https://models', 'inference', 'ai', 'azure', 'com'].join('.');
-    var cleanGhModel = modelId.indexOf('/') !== -1 ? modelId.split('/').at(1) : modelId;
-    var resGh = await proxyFetchJson(ghHost + '/chat/completions', {
+    if (provider === 'github') {
+    var ghHost = ['https://models', 'github', 'ai'].join('.');
+    var resGh = await proxyFetchJson(ghHost + '/inference/chat/completions', {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-      body: JSON.stringify({ model: cleanGhModel, messages: openAiStyleMsgs, temperature: 0.3 })
+      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
     }, 45000);
     if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || JSON.stringify(resGh.data));
     return resGh.data.choices.at(0).message.content;
   }
+
 
   if (provider === 'openrouter') {
     var orHost = ['https://openrouter', 'ai'].join('.');
