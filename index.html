@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>AIbox — Личный ИИ-центр</title>
+<style>
+:root { --bg:#0f172a; --panel:#1e293b; --card:#ffffff; --p:#6d28d9; --p2:#4f46e5; --t:#0f172a; --m:#64748b; --b:#e2e8f0; --s:#10b981; --d:#ef4444; }
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: #f1f5f9; color: var(--t); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: var(--bg); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+.brand span { background: linear-gradient(135deg, #8b5cf6, #3b82f6); padding: 3px 8px; border-radius: 7px; font-size: 12px; }
+.hdr-controls { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; max-width: 540px; }
+select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 260px; width: 100%; cursor: pointer; }
+.icon-btn { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.icon-btn:hover { background: #334155; }
+.main-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
+.sidebar { width: 260px; background: #fff; border-right: 1px solid var(--b); display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.25s; z-index: 25; }
+.sidebar-top { padding: 10px; border-bottom: 1px solid var(--b); display: flex; gap: 6px; }
+.btn-new { flex: 1; background: var(--p); color: #fff; border: none; border-radius: 9px; padding: 9px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.chat-list { flex: 1; overflow-y: auto; padding: 8px; }
+.chat-item { padding: 10px 11px; border-radius: 10px; margin-bottom: 5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; border: 1px solid transparent; }
+.chat-item:hover { background: #f8fafc; }
+.chat-item.active { background: #ede9fe; border-color: #c4b5fd; color: var(--p); font-weight: 700; }
+.chat-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.del-chat { background: none; border: none; color: var(--m); cursor: pointer; font-size: 13px; padding: 2px 5px; border-radius: 5px; }
+.del-chat:hover { color: var(--d); background: #fee2e2; }
+.sidebar-foot { padding: 10px; border-top: 1px solid var(--b); display: flex; gap: 6px; }
+.foot-btn { flex: 1; background: #f1f5f9; color: var(--t); border: 1px solid var(--b); border-radius: 8px; padding: 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; }
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 860px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+.msg.user { align-items: flex-end; }
+.msg.ai { align-items: flex-start; }
+.bubble { padding: 12px 15px; border-radius: 14px; font-size: 14px; line-height: 1.55; max-width: 92%; word-wrap: break-word; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.msg.user .bubble { background: var(--p); color: #fff; border-bottom-right-radius: 4px; }
+.msg.ai .bubble { background: #fff; color: var(--t); border: 1px solid var(--b); border-bottom-left-radius: 4px; width: 100%; }
+.msg-meta { font-size: 11px; color: var(--m); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.file-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); padding: 4px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 6px; }
+.code-card { margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #0f172a; color: #e2e8f0; }
+.code-head { background: #1e293b; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #334155; flex-wrap: wrap; }
+.code-fname { font-family: monospace; font-size: 12px; font-weight: 700; color: #38bdf8; }
+.code-actions { display: flex; gap: 6px; }
+.btn-dl { background: var(--s); color: #fff; border: none; border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.btn-cp { background: #334155; color: #fff; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+pre.code-body { margin: 0; padding: 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre; line-height: 1.45; }
+.composer { background: #fff; border-top: 1px solid var(--b); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; }
+.composer-inner { max-width: 860px; margin: 0 auto; }
+.attach-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.attach-chip { background: #ede9fe; color: var(--p); border: 1px solid #c4b5fd; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.attach-chip button { background: none; border: none; color: var(--d); font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }
+.input-row { display: flex; gap: 8px; align-items: flex-end; }
+textarea#promptInput { flex: 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 11px 13px; font-size: 15px; resize: none; min-height: 46px; max-height: 160px; outline: none; line-height: 1.4; }
+textarea#promptInput:focus { border-color: var(--p); }
+.btn-attach { background: #f1f5f9; color: var(--t); border: 1px solid #cbd5e1; border-radius: 12px; height: 46px; padding: 0 13px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+.btn-send { background: var(--p); color: #fff; border: none; border-radius: 12px; height: 46px; padding: 0 18px; font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
+.modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; }
+.modal-box label { display: block; font-size: 12px; font-weight: 700; color: var(--t); margin-top: 11px; }
+.modal-box input, .modal-box textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; margin-top: 4px; }
+.hint { font-size: 11px; color: var(--m); margin-top: 3px; display: block; }
+.hidden { display: none !important; }
+.mob-menu-btn { display: none; }
+@media (max-width: 720px) {
+  .mob-menu-btn { display: inline-block; }
+  .sidebar { position: fixed; top: 52px; bottom: 0; left: 0; transform: translateX(-100%); box-shadow: 4px 0 20px rgba(0,0,0,0.15); }
+  .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="icon-btn mob-menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="brand"><span>AI</span> AIbox</div>
+  </div>
+  <div class="hdr-controls">
+    <select id="modelSelect" class="model-sel" onchange="saveSelectedModel()">
+      <optgroup label="🟢 GitHub Models (Бесплатно без VPN)">
+        <option value="github|gpt-4o">GPT-4o (GitHub Free)</option>
+        <option value="github|gpt-4o-mini">GPT-4o Mini (GitHub Free)</option>
+        <option value="github|DeepSeek-R1">DeepSeek R1 (GitHub Free)</option>
+        <option value="github|Meta-Llama-3.3-70B-Instruct">Llama 3.3 70B (GitHub Free)</option>
+      </optgroup>
+      <optgroup label="⚡ Groq (Бесплатно, сверхбыстро)">
+        <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B (Groq Free)</option>
+        <option value="groq|qwen-2.5-coder-32b">Qwen 2.5 Coder 32B (Groq Free)</option>
+        <option value="groq|deepseek-r1-distill-llama-70b">DeepSeek R1 70B (Groq Free)</option>
+      </optgroup>
+      <optgroup label="🔵 Google Gemini (Бесплатно с VPN)">
+        <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash (Google Free)</option>
+        <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro (Google Free)</option>
+      </optgroup>
+      <optgroup label="🟣 OpenRouter (Бесплатно с VPN)">
+        <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free (OpenRouter)</option>
+        <option value="openrouter|deepseek/deepseek-r1:free">DeepSeek R1 Free (OpenRouter)</option>
+        <option value="openrouter|qwen/qwen-2.5-coder-32b-instruct:free">Qwen 2.5 Coder Free (OpenRouter)</option>
+        <option value="openrouter|google/gemma-3-27b-it:free">Gemma 3 27B Free (OpenRouter)</option>
+      </optgroup>
+    </select>
+    <button class="icon-btn" onclick="openSettings()">⚙️ Ключи</button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <button class="btn-new" onclick="createNewChat()">+ Новый чат</button>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-foot">
+      <button class="foot-btn" onclick="exportAllHistory()">💾 Экспорт</button>
+      <button class="foot-btn" onclick="document.getElementById('importFile').click()">📂 Импорт</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importAllHistory(this)">
+    </div>
+  </aside>
+
+  <main class="chat-area" onclick="closeSidebarMobile()">
+    <div class="messages" id="messagesBox"></div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="attach-bar" id="attachBar"></div>
+        <div class="input-row">
+          <button class="btn-attach" title="Прикрепить файл (html, js, gs, txt, csv, json)" onclick="document.getElementById('fileInput').click()">📎</button>
+          <input type="file" id="fileInput" multiple class="hidden" onchange="handleAttachFiles(this)">
+          <textarea id="promptInput" rows="1" placeholder="Напишите задачу или прикрепите файл..." onkeydown="handleKey(event)" oninput="autoGrow(this)"></textarea>
+          <button class="btn-send" id="sendBtn" onclick="sendMessage()">Отправить</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ЭКРАН PIN-БЛОКИРОВКИ -->
+<div id="pinLockModal" class="modal-bg hidden">
+  <div class="modal-box" style="max-width:340px;text-align:center;">
+    <h3 style="margin-top:0;">🔒 Вход в AIbox</h3>
+    <p style="font-size:13px;color:var(--m);">Введите ваш PIN-код для доступа к чатам и ключам</p>
+    <input type="password" id="unlockPinInput" placeholder="PIN-код" maxlength="8" style="text-align:center;font-size:18px;letter-spacing:4px;" onkeydown="if(event.key==='Enter')checkUnlockPin()">
+    <button onclick="checkUnlockPin()" style="margin-top:12px;width:100%;background:var(--p);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;">Разблокировать</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК КЛЮЧЕЙ -->
+<div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">⚙️ Бесплатные API-ключи AIbox</h3>
+      <button class="foot-btn" style="flex:0;padding:5px 10px;" onclick="closeSettings()">✕</button>
+    </div>
+    <span class="hint">Ключи сохраняются только локально в вашем браузере. Заполните хотя бы один ключ.</span>
+
+    <label>🟢 GitHub Token (без VPN: GPT-4o, DeepSeek R1, Llama 3.3)</label>
+    <input type="password" id="keyGithub" placeholder="ghp_...">
+    <span class="hint">GitHub → Settings → Developer settings → Personal access tokens (classic)</span>
+
+    <label>⚡ Groq API Key (без VPN: Llama 3.3, Qwen Coder)</label>
+    <input type="password" id="keyGroq" placeholder="gsk_...">
+    <span class="hint">Получить бесплатно на ://groq.com</span>
+
+    <label>🔵 Google Gemini API Key (с VPN: Gemini 2.5 Flash / Pro)</label>
+    <input type="password" id="keyGemini" placeholder="AIzaSy...">
+    <span class="hint">Получить бесплатно на ://google.com</span>
+
+    <label>🟣 OpenRouter API Key (с VPN: DeepSeek V3 / R1 Free)</label>
+    <input type="password" id="keyOpenrouter" placeholder="sk-or-v1-...">
+    <span class="hint">Получить бесплатно на openrouter.ai</span>
+
+    <label>🔒 PIN-код защиты приложения (необязательно)</label>
+    <input type="text" id="appPinInput" placeholder="Например: 1234 (оставьте пустым, чтобы без пароля)" maxlength="8">
+    <span class="hint">Полезно, если выложите AIbox на GitHub Pages, чтобы никто кроме вас не зашёл</span>
+
+    <button onclick="saveSettings()" style="margin-top:14px;width:100%;background:var(--s);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">Сохранить настройки</button>
+  </div>
+</div>
+<script>
+var STORAGE_KEY = 'aibox_data_v1';
+var appData = {
+  keys: { github: '', groq: '', gemini: '', openrouter: '' },
+  pin: '',
+  selectedModel: 'github|gpt-4o',
+  activeChatId: null,
+  chats: []
+};
+var attachedFiles = [];
+var isGenerating = false;
+
+var SYSTEM_PROMPT = [
+  'Ты — профессиональный ИИ-ассистент и старший разработчик в рабочем центре AIbox.',
+  'Отвечай на русском языке чётко, по делу и без воды.',
+  'ВАЖНОЕ ПРАВИЛО ПО ФАЙЛАМ: Когда пользователь просит создать, изменить или выдать файл (например: index.html, Code.gs, script.js, styles.css, data.json, table.csv, text.txt и т.д.), ВСЕГДА выдавай файл ЦЕЛИКОМ от первой до последней строки, никогда не сокращай код комментариями вроде "// остальной код без изменений".',
+  'Оформляй каждый итоговый файл в виде отдельного блока кода с указанием точного имени файла в первой строке после тройных обратных кавычек, строго в формате:',
+  '```html:index.html',
+  '...полный код файла...',
+  '```',
+  'Примеры заголовков блоков: ```javascript:Code.gs , ```html:index.html , ```csv:report.csv , ```text:notes.txt'
+].join('\n');
+
+window.onload = function() {
+  loadData();
+  if (appData.pin) {
+    document.getElementById('pinLockModal').classList.remove('hidden');
+  } else {
+    bootUI();
+  }
+};
+
+function loadData() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (raw) {
+      appData.keys = Object.assign(appData.keys, raw.keys || {});
+      appData.pin = raw.pin || '';
+      appData.selectedModel = raw.selectedModel || 'github|gpt-4o';
+      appData.activeChatId = raw.activeChatId || null;
+      appData.chats = raw.chats || [];
+    }
+  } catch (e) {}
+  if (!appData.chats.length) {
+    createNewChat(true);
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch (e) {
+    alert('Внимание: память браузера переполнена. Сделайте экспорт истории и удалите старые чаты с большими файлами.');
+  }
+}
+
+function checkUnlockPin() {
+  var val = document.getElementById('unlockPinInput').value.trim();
+  if (val === appData.pin) {
+    document.getElementById('pinLockModal').classList.add('hidden');
+    bootUI();
+  } else {
+    alert('Неверный PIN-код');
+  }
+}
+
+function bootUI() {
+  var sel = document.getElementById('modelSelect');
+  if (sel) sel.value = appData.selectedModel;
+  renderChatList();
+  renderMessages();
+  var hasAnyKey = appData.keys.github || appData.keys.groq || appData.keys.gemini || appData.keys.openrouter;
+  if (!hasAnyKey) {
+    setTimeout(openSettings, 400);
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebarMobile() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function saveSelectedModel() {
+  appData.selectedModel = document.getElementById('modelSelect').value;
+  saveData();
+}
+
+function openSettings() {
+  document.getElementById('keyGithub').value = appData.keys.github || '';
+  document.getElementById('keyGroq').value = appData.keys.groq || '';
+  document.getElementById('keyGemini').value = appData.keys.gemini || '';
+  document.getElementById('keyOpenrouter').value = appData.keys.openrouter || '';
+  document.getElementById('appPinInput').value = appData.pin || '';
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.add('hidden');
+}
+
+function saveSettings() {
+  appData.keys.github = document.getElementById('keyGithub').value.trim();
+  appData.keys.groq = document.getElementById('keyGroq').value.trim();
+  appData.keys.gemini = document.getElementById('keyGemini').value.trim();
+  appData.keys.openrouter = document.getElementById('keyOpenrouter').value.trim();
+  appData.pin = document.getElementById('appPinInput').value.trim();
+  saveData();
+  closeSettings();
+  showToast('Настройки и ключи сохранены');
+}
+function showToast(txt) {
+  var old = document.getElementById('aiboxToast');
+  if (old) old.remove();
+  var t = document.createElement('div');
+  t.id = 'aiboxToast';
+  t.textContent = txt;
+  t.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.25);pointer-events:none;';
+  document.body.appendChild(t);
+  setTimeout(function() { if (t.parentNode) t.remove(); }, 2400);
+}
+
+function getActiveChat() {
+  var c = appData.chats.find(function(x) { return x.id === appData.activeChatId; });
+  if (!c && appData.chats.length) {
+    c = appData.chats.at(0);
+    appData.activeChatId = c.id;
+  }
+  return c;
+}
+
+function createNewChat(skipRender) {
+  var id = 'chat_' + Date.now();
+  appData.chats.unshift({ id: id, title: 'Новый диалог', messages: [] });
+  appData.activeChatId = id;
+  saveData();
+  if (!skipRender) {
+    renderChatList();
+    renderMessages();
+    closeSidebarMobile();
+  }
+}
+
+function selectChat(id) {
+  appData.activeChatId = id;
+  saveData();
+  renderChatList();
+  renderMessages();
+  closeSidebarMobile();
+}
+
+function deleteChat(id, e) {
+  if (e) e.stopPropagation();
+  if (!confirm('Удалить этот диалог из истории?')) return;
+  appData.chats = appData.chats.filter(function(x) { return x.id !== id; });
+  if (!appData.chats.length) createNewChat(true);
+  else if (appData.activeChatId === id) appData.activeChatId = appData.chats.at(0).id;
+  saveData();
+  renderChatList();
+  renderMessages();
+}
+
+function renderChatList() {
+  var box = document.getElementById('chatList');
+  box.innerHTML = '';
+  appData.chats.forEach(function(c) {
+    var item = document.createElement('div');
+    item.className = 'chat-item' + (c.id === appData.activeChatId ? ' active' : '');
+    item.onclick = function() { selectChat(c.id); };
+
+    var tit = document.createElement('span');
+    tit.className = 'chat-title';
+    tit.textContent = c.title || 'Новый диалог';
+
+    var del = document.createElement('button');
+    del.className = 'del-chat';
+    del.textContent = '✕';
+    del.title = 'Удалить чат';
+    del.onclick = function(e) { deleteChat(c.id, e); };
+
+    item.appendChild(tit);
+    item.appendChild(del);
+    box.appendChild(item);
+  });
+}
+
+function handleAttachFiles(inp) {
+  var files = Array.from(inp.files || []);
+  files.forEach(function(f) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      attachedFiles.push({ name: f.name, content: String(e.target.result || '') });
+      renderAttachBar();
+    };
+    reader.readAsText(f);
+  });
+  inp.value = '';
+}
+
+function renderAttachBar() {
+  var bar = document.getElementById('attachBar');
+  bar.innerHTML = '';
+  attachedFiles.forEach(function(f, idx) {
+    var chip = document.createElement('div');
+    chip.className = 'attach-chip';
+    chip.textContent = '📄 ' + f.name + ' ';
+    var rm = document.createElement('button');
+    rm.textContent = '✕';
+    rm.onclick = function() {
+      attachedFiles.splice(idx, 1);
+      renderAttachBar();
+    };
+    chip.appendChild(rm);
+    bar.appendChild(chip);
+  });
+}
+
+function downloadTextFile(filename, content) {
+  var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename || 'output.txt';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function() {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 200);
+}
+function detectFilename(langTag, codeBody, index) {
+  if (langTag && langTag.indexOf(':') !== -1) {
+    return langTag.split(':').at(1).trim();
+  }
+  var cleanLang = String(langTag || '').trim().toLowerCase();
+  if (cleanLang === 'html' || codeBody.indexOf('<!DOCTYPE html>') !== -1) return 'index.html';
+  if (cleanLang === 'gs' || codeBody.indexOf('function doGet(') !== -1) return 'Code.gs';
+  if (cleanLang === 'javascript' || cleanLang === 'js') return 'script_' + (index + 1) + '.js';
+  if (cleanLang === 'css') return 'styles.css';
+  if (cleanLang === 'json') return 'data.json';
+  if (cleanLang === 'csv') return 'table.csv';
+  return 'file_' + (index + 1) + '.txt';
+}
+
+function renderFormattedContent(container, text) {
+  var regex = /```([^\n]*)\n([\s\(\S\)]*?)```/g;
+  var lastIdx = 0;
+  var match;
+  var blockCounter = 0;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIdx) {
+      var plainPart = text.slice(lastIdx, match.index).trim();
+      if (plainPart) {
+        var p = document.createElement('div');
+        p.style.whiteSpace = 'pre-wrap';
+        p.style.marginBottom = '8px';
+        p.textContent = plainPart;
+        container.appendChild(p);
+      }
+    }
+
+    var langHeader = match.at(1) || '';
+    var codeText = match.at(2) || '';
+    var fname = detectFilename(langHeader, codeText, blockCounter);
+    blockCounter++;
+
+    var card = document.createElement('div');
+    card.className = 'code-card';
+
+    var head = document.createElement('div');
+    head.className = 'code-head';
+
+    var fnEl = document.createElement('span');
+    fnEl.className = 'code-fname';
+    fnEl.textContent = '📄 ' + fname + ' (' + codeText.split('\n').length + ' стр.)';
+
+    var acts = document.createElement('div');
+    acts.className = 'code-actions';
+
+    var btnCp = document.createElement('button');
+    btnCp.className = 'btn-cp';
+    btnCp.textContent = '📋 Копировать';
+    (function(codeVal) {
+      btnCp.onclick = function() {
+        navigator.clipboard.writeText(codeVal);
+        showToast('Код скопирован в буфер обмена');
+      };
+    })(codeText);
+
+    var btnDl = document.createElement('button');
+    btnDl.className = 'btn-dl';
+    btnDl.textContent = '💾 Скачать ' + fname;
+    (function(fileVal, codeVal) {
+      btnDl.onclick = function() {
+        downloadTextFile(fileVal, codeVal);
+      };
+    })(fname, codeText);
+
+    acts.appendChild(btnCp);
+    acts.appendChild(btnDl);
+    head.appendChild(fnEl);
+    head.appendChild(acts);
+
+    var pre = document.createElement('pre');
+    pre.className = 'code-body';
+    pre.textContent = codeText;
+
+    card.appendChild(head);
+    card.appendChild(pre);
+    container.appendChild(card);
+
+    lastIdx = regex.lastIndex;
+  }
+
+  if (lastIdx < text.length) {
+    var tail = text.slice(lastIdx).trim();
+    if (tail) {
+      var pTail = document.createElement('div');
+      pTail.style.whiteSpace = 'pre-wrap';
+      pTail.textContent = tail;
+      container.appendChild(pTail);
+    }
+  }
+}
+
+function renderMessages() {
+  var box = document.getElementById('messagesBox');
+  box.innerHTML = '';
+  var chat = getActiveChat();
+  if (!chat || !chat.messages.length) {
+    var welcome = document.createElement('div');
+    welcome.style.cssText = 'text-align:center;color:var(--m);margin:auto;max-width:460px;padding:24px;';
+    welcome.innerHTML = '<h2 style="color:var(--t);margin-bottom:8px;">👋 Добро пожаловать в AIbox</h2><p style="font-size:14px;line-height:1.5;">Выберите бесплатную ИИ-модель в верхней панели, прикрепите файл (например, <b>index.html</b> или <b>Code.gs</b>) и напишите задачу. Готовые файлы появятся с кнопкой <b>«💾 Скачать»</b>.</p>';
+    box.appendChild(welcome);
+    return;
+  }
+
+  chat.messages.forEach(function(m) {
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
+
+    var meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent = (m.role === 'user' ? 'Вы' : (m.modelLabel || 'AI')) + (m.time ? ' • ' + m.time : '');
+    wrap.appendChild(meta);
+
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (m.files && m.files.length) {
+      m.files.forEach(function(fn) {
+        var pill = document.createElement('div');
+        pill.className = 'file-pill';
+        pill.textContent = '📎 ' + fn;
+        bubble.appendChild(pill);
+      });
+    }
+
+    if (m.role === 'user') {
+      var uTxt = document.createElement('div');
+      uTxt.style.whiteSpace = 'pre-wrap';
+      uTxt.textContent = m.displayText || m.content;
+      bubble.appendChild(uTxt);
+    } else {
+      renderFormattedContent(bubble, m.content);
+    }
+
+    wrap.appendChild(bubble);
+    box.appendChild(wrap);
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function nowTimeStr() {
+  var d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+async function sendMessage() {
+  if (isGenerating) return;
+  var inp = document.getElementById('promptInput');
+  var userText = inp.value.trim();
+  if (!userText && !attachedFiles.length) return;
+
+  var sel = document.getElementById('modelSelect');
+  var parts = sel.value.split('|');
+  var provider = parts.at(0);
+  var modelId = parts.at(1);
+  var modelLabel = sel.options.item(sel.selectedIndex).text;
+
+  var apiKey = appData.keys[provider];
+  if (!apiKey) {
+    alert('Для модели "' + modelLabel + '" не указан бесплатный API-ключ. Откройте ⚙️ Ключи и вставьте его.');
+    openSettings();
+    return;
+  }
+
+  var chat = getActiveChat();
+  if (!chat.messages.length && userText) {
+    chat.title = userText.slice(0, 38) + (userText.length > 38 ? '...' : '');
+  }
+
+  var fullPayloadText = userText;
+  var fileNames = [];
+  if (attachedFiles.length) {
+    attachedFiles.forEach(function(f) {
+      fileNames.push(f.name);
+      fullPayloadText += '\n\n--- СОДЕРЖИМОЕ ПРИКРЕПЛЁННОГО ФАЙЛА: ' + f.name + ' ---\n' + f.content + '\n--- КОНЕЦ ФАЙЛА: ' + f.name + ' ---';
+    });
+  }
+
+  chat.messages.push({
+    role: 'user',
+    displayText: userText || '(Прикреплены файлы)',
+    content: fullPayloadText,
+    files: fileNames,
+    time: nowTimeStr()
+  });
+
+  inp.value = '';
+  inp.style.height = '46px';
+  attachedFiles = [];
+  renderAttachBar();
+  saveData();
+  renderChatList();
+  renderMessages();
+
+  isGenerating = true;
+  var sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  sendBtn.textContent = '⏳ Думаю...';
+
+  try {
+    var replyText = await callAIProvider(provider, modelId, apiKey, chat.messages);
+    chat.messages.push({
+      role: 'assistant',
+      content: replyText,
+      modelLabel: modelLabel,
+      time: nowTimeStr()
+    });
+  } catch (err) {
+    chat.messages.push({
+      role: 'assistant',
+      content: '❌ Ошибка запроса к ' + modelLabel + ':\n' + (err.message || String(err)),
+      modelLabel: 'Система',
+      time: nowTimeStr()
+    });
+  } finally {
+    isGenerating = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Отправить';
+    saveData();
+    renderMessages();
+  }
+}
+
+async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
+  var openAiStyleMsgs = [{ role: 'system', content: SYSTEM_PROMPT }];
+  historyMsgs.forEach(function(m) {
+    openAiStyleMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content });
+  });
+
+  if (provider === 'github') {
+    var resGh = await fetch('https://azure.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
+    });
+    var dataGh = await resGh.json();
+    if (!resGh.ok) throw new Error((dataGh.error && dataGh.error.message) || JSON.stringify(dataGh));
+    return dataGh.choices.at(0).message.content;
+  }
+
+  if (provider === 'groq') {
+    var resGr = await fetch('https://groq.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
+    });
+    var dataGr = await resGr.json();
+    if (!resGr.ok) throw new Error((dataGr.error && dataGr.error.message) || JSON.stringify(dataGr));
+    return dataGr.choices.at(0).message.content;
+  }
+
+  if (provider === 'openrouter') {
+    var resOr = await fetch('https://openrouter.ai', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey,
+        'HTTP-Referer': location.href,
+        'X-Title': 'AIbox'
+      },
+      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
+    });
+    var dataOr = await resOr.json();
+    if (!resOr.ok) throw new Error((dataOr.error && dataOr.error.message) || JSON.stringify(dataOr));
+    return dataOr.choices.at(0).message.content;
+  }
+
+  if (provider === 'gemini') {
+    var contents = historyMsgs.map(function(m) {
+      return {
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.content }]
+      };
+    });
+    var urlGem = 'https://googleapis.com' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    var resGem = await fetch(urlGem, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: contents,
+        generationConfig: { temperature: 0.3 }
+      })
+    });
+    var dataGem = await resGem.json();
+    if (!resGem.ok) throw new Error((dataGem.error && dataGem.error.message) || JSON.stringify(dataGem));
+    return dataGem.candidates.at(0).content.parts.at(0).text;
+  }
+
+  throw new Error('Неизвестный провайдер');
+}
+
+function exportAllHistory() {
+  var backup = { exportedAt: new Date().toISOString(), chats: appData.chats };
+  downloadTextFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(backup, null, 2));
+}
+
+function importAllHistory(inp) {
+  var f = inp.files.item(0);
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    try {
+      var parsed = JSON.parse(String(e.target.result || '{}'));
+      if (parsed.chats && Array.isArray(parsed.chats)) {
+        appData.chats = parsed.chats;
+        appData.activeChatId = appData.chats.length ? appData.chats.at(0).id : null;
+        if (!appData.chats.length) createNewChat(true);
+        saveData();
+        renderChatList();
+        renderMessages();
+        showToast('История успешно загружена');
+      } else {
+        alert('Неверный формат файла истории');
+      }
+    } catch (err) {
+      alert('Ошибка чтения JSON-файла');
+    }
+  };
+  r.readAsText(f);
+  inp.value = '';
+}
+</script>
+</body>
+</html>
