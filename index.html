@@ -856,24 +856,26 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     }
   });
 
-  if (provider === 'groq') {
-    var resGr = await proxyFetchJson('https://groq.com', {
+    if (provider === 'groq') {
+    var resGr = await fetch('https://groq.com', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 45000);
-    if (!resGr.ok) throw new Error((resGr.data.error && resGr.data.error.message) || JSON.stringify(resGr.data));
-    return resGr.data.choices.at(0).message.content;
+    });
+    var dataGr = await resGr.json();
+    if (!resGr.ok) throw new Error((dataGr.error && dataGr.error.message) || JSON.stringify(dataGr));
+    return dataGr.choices.at(0).message.content;
   }
 
   if (provider === 'mistral') {
-    var resMs = await proxyFetchJson('https://mistral.ai', {
+    var resMs = await fetch('https://mistral.ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 45000);
-    if (!resMs.ok) throw new Error((resMs.data.error && resMs.data.error.message) || (resMs.data.message) || JSON.stringify(resMs.data));
-    return resMs.data.choices.at(0).message.content;
+    });
+    var dataMs = await resMs.json();
+    if (!resMs.ok) throw new Error((dataMs.error && dataMs.error.message) || (dataMs.message) || JSON.stringify(dataMs));
+    return dataMs.choices.at(0).message.content;
   }
 
   if (provider === 'yandex') {
