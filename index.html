@@ -682,52 +682,42 @@ function extractMsgText(m) {
 
 async function proxyFetchJson(targetUrl, options, timeoutMs) {
   var pUrl = (appData.proxyUrl || '').trim();
-  if (!pUrl || pUrl.indexOf('workers.dev') !== -1) {
-    pUrl = DEFAULT_PROXY;
-  }
+  if (!pUrl) pUrl = DEFAULT_PROXY;
 
   var controller = new AbortController();
   var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 45000);
 
   try {
-    if (pUrl.indexOf('://google.com') !== -1) {
-      var gasRes = await fetch(pUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          url: targetUrl,
-          method: options.method || 'POST',
-          headers: options.headers || {},
-          body: options.body || ''
-        }),
-        signal: controller.signal
-      });
-      var rawEnvelope = await gasRes.text();
-      var envelope = JSON.parse(rawEnvelope);
-      var parsedBody = {};
-      try {
-        parsedBody = envelope.text ? JSON.parse(envelope.text) : {};
-      } catch (parseErr) {
-        parsedBody = { error: { message: envelope.text || 'Пустой ответ от сервера ИИ' } };
-      }
-      return { ok: envelope.status >= 200 && envelope.status < 300, status: envelope.status, data: parsedBody };
-    } else {
-      var base = pUrl.endsWith('/') ? pUrl : (pUrl + '/');
-      var directRes = await fetch(base + '?url=' + encodeURIComponent(targetUrl), Object.assign({}, options, { signal: controller.signal }));
-      var directText = await directRes.text();
-      var directData = directText ? JSON.parse(directText) : {};
-      return { ok: directRes.ok, status: directRes.status, data: directData };
+    var gasRes = await fetch(pUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        url: targetUrl,
+        method: options.method || 'POST',
+        headers: options.headers || {},
+        body: options.body || ''
+      }),
+      signal: controller.signal
+    });
+    var rawEnvelope = await gasRes.text();
+    var envelope = JSON.parse(rawEnvelope);
+    var parsedBody = {};
+    try {
+      parsedBody = envelope.text ? JSON.parse(envelope.text) : {};
+    } catch (parseErr) {
+      parsedBody = { error: { message: envelope.text || 'Пустой ответ' } };
     }
+    return { ok: envelope.status >= 200 && envelope.status < 300, status: envelope.status, data: parsedBody };
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new Error('Превышено время ожидания ответа (45 сек). Попробуйте повторить запрос.');
+      throw new Error('Превышено время ожидания ответа (45 сек).');
     }
     throw err;
   } finally {
     clearTimeout(timer);
   }
 }
-
 async function sendMessage() {
   if (isGenerating) return;
   var inp = document.getElementById('promptInput');
