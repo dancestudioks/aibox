@@ -856,7 +856,7 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     }
   });
 
-    if (provider === 'groq') {
+  if (provider === 'groq') {
     var resGr = await fetch('https://groq.com', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
@@ -938,7 +938,8 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         });
       }
     });
-    var rawGemUrl = 'https://googleapis.com' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    var gemHost = 'https://' + '://googleapis.com' + '/v1beta/models/';
+    var rawGemUrl = gemHost + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
     var resGem = await proxyFetchJson(rawGemUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
