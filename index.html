@@ -14,8 +14,8 @@ body { margin: 0; background: #f1f5f9; color: var(--t); height: 100dvh; display:
 header { background: var(--bg); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
 .brand span { background: linear-gradient(135deg, #8b5cf6, #3b82f6); padding: 3px 8px; border-radius: 7px; font-size: 12px; }
-.hdr-controls { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; max-width: 600px; }
-select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 280px; width: 100%; cursor: pointer; }
+.hdr-controls { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; max-width: 620px; }
+select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 320px; width: 100%; cursor: pointer; }
 .icon-btn { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .icon-btn:hover { background: #334155; }
 .main-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
@@ -65,13 +65,13 @@ textarea#promptInput:focus { border-color: var(--p); }
 .btn-send { background: var(--p); color: #fff; border: none; border-radius: 12px; height: 46px; padding: 0 16px; font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0; }
 .btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
 .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; }
-.modal-box label { display: block; font-size: 12px; font-weight: 700; color: var(--t); margin-top: 10px; }
+.modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; }
+.modal-box label { display: block; font-size: 12px; font-weight: 700; color: var(--t); margin-top: 11px; }
 .modal-box input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; margin-top: 4px; }
 .multi-check-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--b); }
 .multi-check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .multi-check-item input { width: 16px; height: 16px; margin: 0; accent-color: var(--p); }
-.hint { font-size: 11px; color: var(--m); margin-top: 3px; display: block; }
+.hint { font-size: 11px; color: var(--m); margin-top: 3px; display: block; line-height: 1.35; }
 .hidden { display: none !important; }
 .mob-menu-btn { display: none; }
 @media (max-width: 720px) {
@@ -92,30 +92,30 @@ textarea#promptInput:focus { border-color: var(--p); }
       <optgroup label="🚀 Мульти-режим (ответы во вкладках)">
         <option value="multi|all">🚀 Все выбранные модели (во вкладках)</option>
       </optgroup>
-      <optgroup label="⚡ Groq (Бесплатно, сверхбыстро)">
-        <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B (Groq Free)</option>
-        <option value="groq|qwen-2.5-coder-32b">Qwen 2.5 Coder 32B (Groq Free)</option>
-        <option value="groq|deepseek-r1-distill-llama-70b">DeepSeek R1 70B (Groq Free)</option>
+      <optgroup label="⚡ Groq (Бесплатно, мгновенно)">
+        <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B — 📝 Текстовая, быстрая</option>
+        <option value="groq|qwen-2.5-coder-32b">Qwen 2.5 Coder 32B — 💻 Для программирования</option>
+        <option value="groq|deepseek-r1-distill-llama-70b">DeepSeek R1 70B — 🧠 Логика и поиск багов</option>
       </optgroup>
       <optgroup label="🔥 Mistral AI (Бесплатно без VPN)">
-        <option value="mistral|mistral-large-latest">Mistral Large (Mistral Free)</option>
-        <option value="mistral|codestral-latest">Codestral — для кода (Mistral Free)</option>
+        <option value="mistral|mistral-large-latest">Mistral Large — 📝 Продвинутая текстовая</option>
+        <option value="mistral|codestral-latest">Codestral — 💻 Узко для программирования</option>
       </optgroup>
       <optgroup label="🟣 Яндекс Алиса / YandexGPT">
-        <option value="yandex|aliceai-llm/latest">Алиса AI LLM (Yandex)</option>
-        <option value="yandex|yandexgpt/latest">YandexGPT Pro (Yandex)</option>
+        <option value="yandex|aliceai-llm/latest">Алиса AI LLM — 📝 Текстовая (лучший русский)</option>
+        <option value="yandex|yandexgpt/latest">YandexGPT Pro — 📝 Деловые тексты и сводки</option>
       </optgroup>
       <optgroup label="🟢 GitHub Models (через ретранслятор)">
-        <option value="github|openai/gpt-4o">GPT-4o (GitHub Free)</option>
-        <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 (GitHub Free)</option>
+        <option value="github|openai/gpt-4o">GPT-4o — 🏆 Самая продвинутая универсальная</option>
+        <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 — 🏆 Самая продвинутая для логики/кода</option>
       </optgroup>
       <optgroup label="🔵 Google Gemini (через ретранслятор)">
-        <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash (Google Free)</option>
-        <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro (Google Free)</option>
+        <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash — ⚡ Быстрая для больших файлов</option>
+        <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro — 🏆 Самая продвинутая для проектов</option>
       </optgroup>
       <optgroup label="🟠 OpenRouter (через ретранслятор)">
-        <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free (OpenRouter)</option>
-        <option value="openrouter|deepseek/deepseek-r1:free">DeepSeek R1 Free (OpenRouter)</option>
+        <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free — 💻 Сильная для кода и текстов</option>
+        <option value="openrouter|deepseek/deepseek-r1:free">DeepSeek R1 Free — 🧠 Глубокий анализ и код</option>
       </optgroup>
     </select>
     <button class="icon-btn" onclick="openSettings()">⚙️ Ключи</button>
@@ -162,37 +162,43 @@ textarea#promptInput:focus { border-color: var(--p); }
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК КЛЮЧЕЙ И РЕТРАНСЛЯТОРА -->
+<!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК КЛЮЧЕЙ И ШПАРГАЛКИ -->
 <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this)closeSettings()">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="margin:0;">⚙️ Ключи и Ретранслятор AIbox</h3>
+      <h3 style="margin:0;">⚙️ Ключи и шпаргалка AIbox</h3>
       <button class="foot-btn" style="flex:0;padding:5px 10px;" onclick="closeSettings()">✕</button>
     </div>
-    <span class="hint">Ключи сохраняются только локально в памяти вашего браузера.</span>
+    <span class="hint">Все модели здесь — текстовые (пишут код, тексты и анализируют файлы; генерации картинок/видео нет). Ключи хранятся только в памяти вашего браузера.</span>
 
     <label>🌐 URL личного ретранслятора Cloudflare (работа без VPN)</label>
     <input type="text" id="proxyUrlInput" placeholder="https://workers.dev">
-    <span class="hint">Через него автоматически идут запросы в Gemini, GitHub Models, OpenRouter и Яндекс Алису без VPN.</span>
+    <span class="hint">Через него без VPN работают Gemini, GitHub Models, OpenRouter и Яндекс Алиса.</span>
 
-    <label>⚡ Groq API Key (Llama 3.3, Qwen Coder, DeepSeek)</label>
+    <label>⚡ Groq API Key (Llama 3.3, Qwen Coder, DeepSeek R1)</label>
     <input type="password" id="keyGroq" placeholder="gsk_...">
+    <span class="hint">Где взять: ://groq.com → Start Building → API Keys → Create API Key (бесплатно, без карты).</span>
 
-    <label>🔥 Mistral AI API Key (Mistral Large, Codestral — console.mistral.ai)</label>
+    <label>🔥 Mistral AI API Key (Mistral Large, Codestral для кода)</label>
     <input type="password" id="keyMistral" placeholder="...">
+    <span class="hint">Где взять: console.mistral.ai → API Keys → Create new key (бесплатно, работает из РФ напрямую).</span>
 
-    <label>🟢 GitHub Token (GPT-4o, DeepSeek R1)</label>
+    <label>🟢 GitHub Token (GPT-4o, DeepSeek R1 — самые продвинутые)</label>
     <input type="password" id="keyGithub" placeholder="github_pat_... или ghp_...">
+    <span class="hint">Где взять: github.com → Settings → Developer settings → Fine-grained tokens → Permissions → Account → Models: Read-only.</span>
 
     <label>🔵 Google Gemini API Key (Gemini 2.5 Flash / Pro)</label>
     <input type="password" id="keyGemini" placeholder="AIzaSy...">
+    <span class="hint">Где взять: ://google.com → Get API key → Create API key (работает через ваш ретранслятор без VPN).</span>
 
     <label>🟠 OpenRouter API Key (DeepSeek V3 / R1 Free)</label>
     <input type="password" id="keyOpenrouter" placeholder="sk-or-v1-...">
+    <span class="hint">Где взять: openrouter.ai → Keys → Create Key (работает через ваш ретранслятор без VPN).</span>
 
     <label>🟣 Яндекс Алиса / YandexGPT API Key + Folder ID</label>
     <input type="password" id="keyYandex" placeholder="AQVN... (API-ключ сервисного аккаунта)">
     <input type="text" id="yandexFolder" placeholder="b1g... (Идентификатор каталога / Folder ID)">
+    <span class="hint">Где взять: console.yandex.cloud → копируете Folder ID → Сервисные аккаунты → роль ai.languageModels.user → Создать API-ключ.</span>
 
     <label>🚀 Какие модели опрашивать в режиме «Все выбранные модели»:</label>
     <div id="multiModelsCheckList" class="multi-check-list"></div>
@@ -208,18 +214,18 @@ var STORAGE_KEY = 'aibox_data_v3';
 var DEFAULT_PROXY = 'https://workers.dev';
 
 var ALL_MODELS_CATALOG = [
-  { val: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Groq)', provider: 'groq' },
-  { val: 'groq|qwen-2.5-coder-32b', label: 'Qwen 2.5 Coder (Groq)', provider: 'groq' },
-  { val: 'groq|deepseek-r1-distill-llama-70b', label: 'DeepSeek R1 70B (Groq)', provider: 'groq' },
-  { val: 'mistral|mistral-large-latest', label: 'Mistral Large (Mistral)', provider: 'mistral' },
-  { val: 'mistral|codestral-latest', label: 'Codestral (Mistral)', provider: 'mistral' },
-  { val: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM (Yandex)', provider: 'yandex' },
-  { val: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro (Yandex)', provider: 'yandex' },
-  { val: 'github|openai/gpt-4o', label: 'GPT-4o (GitHub)', provider: 'github' },
-  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 (GitHub)', provider: 'github' },
-  { val: 'gemini|gemini-2.5-flash', label: 'Gemini 2.5 Flash (Google)', provider: 'gemini' },
-  { val: 'gemini|gemini-2.5-pro', label: 'Gemini 2.5 Pro (Google)', provider: 'gemini' },
-  { val: 'openrouter|deepseek/deepseek-chat-v3-0324:free', label: 'DeepSeek V3 (OpenRouter)', provider: 'openrouter' }
+  { val: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B — 📝 Текстовая (Groq)', provider: 'groq' },
+  { val: 'groq|qwen-2.5-coder-32b', label: 'Qwen 2.5 Coder — 💻 Для кода (Groq)', provider: 'groq' },
+  { val: 'groq|deepseek-r1-distill-llama-70b', label: 'DeepSeek R1 70B — 🧠 Логика (Groq)', provider: 'groq' },
+  { val: 'mistral|mistral-large-latest', label: 'Mistral Large — 📝 Текстовая (Mistral)', provider: 'mistral' },
+  { val: 'mistral|codestral-latest', label: 'Codestral — 💻 Для кода (Mistral)', provider: 'mistral' },
+  { val: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM — 📝 Рус. текст (Yandex)', provider: 'yandex' },
+  { val: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro — 📝 Текстовая (Yandex)', provider: 'yandex' },
+  { val: 'github|openai/gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)', provider: 'github' },
+  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 — 🏆 Логика и код (GitHub)', provider: 'github' },
+  { val: 'gemini|gemini-2.5-flash', label: 'Gemini 2.5 Flash — ⚡ Быстрая (Google)', provider: 'gemini' },
+  { val: 'gemini|gemini-2.5-pro', label: 'Gemini 2.5 Pro — 🏆 Для проектов (Google)', provider: 'gemini' },
+  { val: 'openrouter|deepseek/deepseek-chat-v3-0324:free', label: 'DeepSeek V3 — 💻 Код и текст (OpenRouter)', provider: 'openrouter' }
 ];
 
 var appData = {
