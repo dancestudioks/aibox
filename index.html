@@ -901,14 +901,22 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     return resYx.data.result.alternatives.at(0).message.text;
   }
 
-    if (provider === 'github') {
+      if (provider === 'github') {
     var ghHost = ['https://models', 'github', 'ai'].join('.');
     var resGh = await proxyFetchJson(ghHost + '/inference/chat/completions', {
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Authorization': 'Bearer ' + apiKey
+      },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
     }, 45000);
-    if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || JSON.stringify(resGh.data));
-    return resGh.data.choices.at(0).message.content;
+    if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || resGh.data.message || JSON.stringify(resGh.data));
+    if (resGh.data && Array.isArray(resGh.data.choices) && resGh.data.choices.length) {
+      return resGh.data.choices.at(0).message.content;
+    }
+    throw new Error('Неожиданный ответ GitHub: ' + JSON.stringify(resGh.data));
   }
 
 
