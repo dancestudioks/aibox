@@ -661,11 +661,13 @@ function renderMessages(preserveScroll) {
     box.appendChild(wrap);
   });
 
-  if (preserveScroll) {
-    box.scrollTop = prevScrollTop;
-  } else {
-    box.scrollTop = box.scrollHeight;
-  }
+    requestAnimationFrame(function() {
+    if (preserveScroll) {
+      box.scrollTop = prevScrollTop;
+    } else {
+      box.scrollTop = box.scrollHeight;
+    }
+  });
 }
 function autoGrow(el) {
   el.style.height = 'auto';
@@ -711,7 +713,7 @@ async function proxyFetchJson(targetUrl, options, timeoutMs) {
     });
 
     var gasRes;
-    if (packet.length < 6000) {
+      if (packet.length < 1500 && targetUrl.indexOf('github') === -1) {
       gasRes = await fetch(pUrl + '?data=' + encodeURIComponent(packet), {
         method: 'GET',
         redirect: 'follow',
