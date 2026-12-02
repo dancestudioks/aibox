@@ -650,6 +650,8 @@ function renderMessages() {
 
   box.scrollTop = box.scrollHeight;
 }
+var GAS_PROXY_DEFAULT = 'https://script.google.com/macros/s/AKfycbw2t8DbTsG7aHcELp7X80OdkeWGrKkzH65ibZaOD1G-uHqZoOjEc4eXST7Q1XD37q_yuw/exec';
+
 function autoGrow(el) {
   el.style.height = 'auto';
   el.style.height = Math.min(el.scrollHeight, 160) + 'px';
@@ -677,22 +679,47 @@ function extractMsgText(m) {
   return m.content || '';
 }
 
-function buildProxiedUrl(targetUrl, useProxy) {
+async function proxyFetchJson(targetUrl, options, timeoutMs) {
   var pUrl = (appData.proxyUrl || '').trim();
-  if (!useProxy || !pUrl) return targetUrl;
-  var base = pUrl.endsWith('/') ? pUrl : (pUrl + '/');
-  return base + '?url=' + encodeURIComponent(targetUrl);
-}
+  if (!pUrl || pUrl.indexOf('workers.dev') !== -1) {
+    pUrl = GAS_PROXY_DEFAULT;
+  }
 
-async function fetchWithTimeout(url, options, timeoutMs) {
   var controller = new AbortController();
-  var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 35000);
+  var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 45000);
+
   try {
-    var opts = Object.assign({}, options, { signal: controller.signal });
-    return await fetch(url, opts);
+    if (pUrl.indexOf('script.google.com') !== -1) {
+      var gasRes = await fetch(pUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          url: targetUrl,
+          method: options.method || 'POST',
+          headers: options.headers || {},
+          body: options.body || ''
+        }),
+        signal: controller.signal
+      });
+      var rawEnvelope = await gasRes.text();
+      var envelope = JSON.parse(rawEnvelope);
+      var parsedBody = {};
+      try {
+        parsedBody = envelope.text ? JSON.parse(envelope.text) : {};
+      } catch (parseErr) {
+        parsedBody = { error: { message: envelope.text || 'Пустой ответ от сервера ИИ' } };
+      }
+      return { ok: envelope.status >= 200 && envelope.status < 300, status: envelope.status, data: parsedBody };
+    } else {
+      var base = pUrl.endsWith('/') ? pUrl : (pUrl + '/');
+      var directRes = await fetch(base + '?url=' + encodeURIComponent(targetUrl), Object.assign({}, options, { signal: controller.signal }));
+      var directText = await directRes.text();
+      var directData = directText ? JSON.parse(directText) : {};
+      return { ok: directRes.ok, status: directRes.status, data: directData };
+    }
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new Error('Превышено время ожидания ответа (35 сек). Попробуйте повторить запрос.');
+      throw new Error('Превышено время ожидания ответа (45 сек). Попробуйте повторить запрос.');
     }
     throw err;
   } finally {
@@ -827,27 +854,23 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   });
 
   if (provider === 'groq') {
-    var grUrl = buildProxiedUrl('https://groq.com', true);
-    var resGr = await fetchWithTimeout(grUrl, {
+    var resGr = await proxyFetchJson('https://groq.com', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 35000);
-    var dataGr = await resGr.json();
-    if (!resGr.ok) throw new Error((dataGr.error && dataGr.error.message) || JSON.stringify(dataGr));
-    return dataGr.choices.at(0).message.content;
+    }, 45000);
+    if (!resGr.ok) throw new Error((resGr.data.error && resGr.data.error.message) || JSON.stringify(resGr.data));
+    return resGr.data.choices.at(0).message.content;
   }
 
   if (provider === 'mistral') {
-    var msUrl = buildProxiedUrl('https://mistral.ai', true);
-    var resMs = await fetchWithTimeout(msUrl, {
+    var resMs = await proxyFetchJson('https://mistral.ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 35000);
-    var dataMs = await resMs.json();
-    if (!resMs.ok) throw new Error((dataMs.error && dataMs.error.message) || (dataMs.message) || JSON.stringify(dataMs));
-    return dataMs.choices.at(0).message.content;
+    }, 45000);
+    if (!resMs.ok) throw new Error((resMs.data.error && resMs.data.error.message) || (resMs.data.message) || JSON.stringify(resMs.data));
+    return resMs.data.choices.at(0).message.content;
   }
 
   if (provider === 'yandex') {
@@ -858,8 +881,7 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         yxMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', text: extractMsgText(m) });
       }
     });
-    var yxUrl = buildProxiedUrl('https://yandex.net', true);
-    var resYx = await fetchWithTimeout(yxUrl, {
+    var resYx = await proxyFetchJson('https://yandex.net', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -871,27 +893,23 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         completionOptions: { stream: false, temperature: 0.3, maxTokens: 4000 },
         messages: yxMsgs
       })
-    }, 35000);
-    var dataYx = await resYx.json();
-    if (!resYx.ok) throw new Error((dataYx.error && dataYx.error.message) || (dataYx.message) || JSON.stringify(dataYx));
-    return dataYx.result.alternatives.at(0).message.text;
+    }, 45000);
+    if (!resYx.ok) throw new Error((resYx.data.error && resYx.data.error.message) || (resYx.data.message) || JSON.stringify(resYx.data));
+    return resYx.data.result.alternatives.at(0).message.text;
   }
 
   if (provider === 'github') {
-    var ghUrl = buildProxiedUrl('https://github.ai', true);
-    var resGh = await fetchWithTimeout(ghUrl, {
+    var resGh = await proxyFetchJson('https://github.ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 35000);
-    var dataGh = await resGh.json();
-    if (!resGh.ok) throw new Error((dataGh.error && dataGh.error.message) || JSON.stringify(dataGh));
-    return dataGh.choices.at(0).message.content;
+    }, 45000);
+    if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || JSON.stringify(resGh.data));
+    return resGh.data.choices.at(0).message.content;
   }
 
   if (provider === 'openrouter') {
-    var orUrl = buildProxiedUrl('https://openrouter.ai', true);
-    var resOr = await fetchWithTimeout(orUrl, {
+    var resOr = await proxyFetchJson('https://openrouter.ai', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -900,10 +918,9 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         'X-Title': 'AIbox'
       },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 35000);
-    var dataOr = await resOr.json();
-    if (!resOr.ok) throw new Error((dataOr.error && dataOr.error.message) || JSON.stringify(dataOr));
-    return dataOr.choices.at(0).message.content;
+    }, 45000);
+    if (!resOr.ok) throw new Error((resOr.data.error && resOr.data.error.message) || JSON.stringify(resOr.data));
+    return resOr.data.choices.at(0).message.content;
   }
 
   if (provider === 'gemini') {
@@ -917,8 +934,7 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
       }
     });
     var rawGemUrl = 'https://googleapis.com' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
-    var gemUrl = buildProxiedUrl(rawGemUrl, true);
-    var resGem = await fetchWithTimeout(gemUrl, {
+    var resGem = await proxyFetchJson(rawGemUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -926,10 +942,9 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         contents: contents,
         generationConfig: { temperature: 0.3 }
       })
-    }, 35000);
-    var dataGem = await resGem.json();
-    if (!resGem.ok) throw new Error((dataGem.error && dataGem.error.message) || JSON.stringify(dataGem));
-    return dataGem.candidates.at(0).content.parts.at(0).text;
+    }, 45000);
+    if (!resGem.ok) throw new Error((resGem.data.error && resGem.data.error.message) || JSON.stringify(resGem.data));
+    return resGem.data.candidates.at(0).content.parts.at(0).text;
   }
 
   throw new Error('Неизвестный провайдер');
