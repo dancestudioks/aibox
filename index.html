@@ -97,24 +97,25 @@ textarea#promptInput:focus { border-color: var(--p); }
         <option value="groq|qwen-2.5-coder-32b">Qwen 2.5 Coder 32B (Groq Free)</option>
         <option value="groq|deepseek-r1-distill-llama-70b">DeepSeek R1 70B (Groq Free)</option>
       </optgroup>
+      <optgroup label="🔥 Mistral AI (Бесплатно без VPN)">
+        <option value="mistral|mistral-large-latest">Mistral Large (Mistral Free)</option>
+        <option value="mistral|codestral-latest">Codestral — для кода (Mistral Free)</option>
+      </optgroup>
       <optgroup label="🟣 Яндекс Алиса / YandexGPT">
         <option value="yandex|aliceai-llm/latest">Алиса AI LLM (Yandex)</option>
         <option value="yandex|yandexgpt/latest">YandexGPT Pro (Yandex)</option>
-        <option value="yandex|yandexgpt-lite/latest">YandexGPT Lite (Yandex)</option>
       </optgroup>
-      <optgroup label="🟢 GitHub Models (GPT-4o, DeepSeek R1)">
+      <optgroup label="🟢 GitHub Models (через ретранслятор)">
         <option value="github|openai/gpt-4o">GPT-4o (GitHub Free)</option>
-        <option value="github|openai/gpt-4o-mini">GPT-4o Mini (GitHub Free)</option>
         <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 (GitHub Free)</option>
       </optgroup>
-      <optgroup label="🔵 Google Gemini (с VPN)">
+      <optgroup label="🔵 Google Gemini (через ретранслятор)">
         <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash (Google Free)</option>
         <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro (Google Free)</option>
       </optgroup>
-      <optgroup label="🟠 OpenRouter (с VPN)">
+      <optgroup label="🟠 OpenRouter (через ретранслятор)">
         <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free (OpenRouter)</option>
         <option value="openrouter|deepseek/deepseek-r1:free">DeepSeek R1 Free (OpenRouter)</option>
-        <option value="openrouter|qwen/qwen-2.5-coder-32b-instruct:free">Qwen 2.5 Coder Free (OpenRouter)</option>
       </optgroup>
     </select>
     <button class="icon-btn" onclick="openSettings()">⚙️ Ключи</button>
@@ -161,32 +162,37 @@ textarea#promptInput:focus { border-color: var(--p); }
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК КЛЮЧЕЙ И МУЛЬТИ-РЕЖИМА -->
+<!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК КЛЮЧЕЙ И РЕТРАНСЛЯТОРА -->
 <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this)closeSettings()">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="margin:0;">⚙️ Ключи и Мульти-режим AIbox</h3>
+      <h3 style="margin:0;">⚙️ Ключи и Ретранслятор AIbox</h3>
       <button class="foot-btn" style="flex:0;padding:5px 10px;" onclick="closeSettings()">✕</button>
     </div>
-    <span class="hint">Ключи хранятся только локально в вашем браузере.</span>
+    <span class="hint">Ключи сохраняются только локально в памяти вашего браузера.</span>
 
-    <label>⚡ Groq API Key (без VPN: Llama 3.3, Qwen Coder)</label>
+    <label>🌐 URL личного ретранслятора Cloudflare (работа без VPN)</label>
+    <input type="text" id="proxyUrlInput" placeholder="https://workers.dev">
+    <span class="hint">Через него автоматически идут запросы в Gemini, GitHub Models, OpenRouter и Яндекс Алису без VPN.</span>
+
+    <label>⚡ Groq API Key (Llama 3.3, Qwen Coder, DeepSeek)</label>
     <input type="password" id="keyGroq" placeholder="gsk_...">
 
-    <label>🟣 Яндекс Алиса / YandexGPT API Key + Folder ID</label>
-    <input type="password" id="keyYandex" placeholder="AQVN... (API-ключ сервисного аккаунта Яндекс Облака)">
-    <input type="text" id="yandexFolder" placeholder="b1g... (Идентификатор каталога / Folder ID)">
-    <input type="text" id="yandexProxy" placeholder="CORS-прокси URL (необязательно, например: https://corsproxy.io?)">
-    <span class="hint">Яндекс API блокирует прямые браузерные запросы без CORS-прокси. Укажите прокси-префикс или свой Cloudflare Worker.</span>
+    <label>🔥 Mistral AI API Key (Mistral Large, Codestral — console.mistral.ai)</label>
+    <input type="password" id="keyMistral" placeholder="...">
 
     <label>🟢 GitHub Token (GPT-4o, DeepSeek R1)</label>
-    <input type="password" id="keyGithub" placeholder="ghp_... или github_pat_...">
+    <input type="password" id="keyGithub" placeholder="github_pat_... или ghp_...">
 
-    <label>🔵 Google Gemini API Key (с VPN)</label>
+    <label>🔵 Google Gemini API Key (Gemini 2.5 Flash / Pro)</label>
     <input type="password" id="keyGemini" placeholder="AIzaSy...">
 
-    <label>🟠 OpenRouter API Key (с VPN)</label>
+    <label>🟠 OpenRouter API Key (DeepSeek V3 / R1 Free)</label>
     <input type="password" id="keyOpenrouter" placeholder="sk-or-v1-...">
+
+    <label>🟣 Яндекс Алиса / YandexGPT API Key + Folder ID</label>
+    <input type="password" id="keyYandex" placeholder="AQVN... (API-ключ сервисного аккаунта)">
+    <input type="text" id="yandexFolder" placeholder="b1g... (Идентификатор каталога / Folder ID)">
 
     <label>🚀 Какие модели опрашивать в режиме «Все выбранные модели»:</label>
     <div id="multiModelsCheckList" class="multi-check-list"></div>
@@ -198,11 +204,15 @@ textarea#promptInput:focus { border-color: var(--p); }
   </div>
 </div>
 <script>
-var STORAGE_KEY = 'aibox_data_v2';
+var STORAGE_KEY = 'aibox_data_v3';
+var DEFAULT_PROXY = 'https://workers.dev';
+
 var ALL_MODELS_CATALOG = [
   { val: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Groq)', provider: 'groq' },
   { val: 'groq|qwen-2.5-coder-32b', label: 'Qwen 2.5 Coder (Groq)', provider: 'groq' },
   { val: 'groq|deepseek-r1-distill-llama-70b', label: 'DeepSeek R1 70B (Groq)', provider: 'groq' },
+  { val: 'mistral|mistral-large-latest', label: 'Mistral Large (Mistral)', provider: 'mistral' },
+  { val: 'mistral|codestral-latest', label: 'Codestral (Mistral)', provider: 'mistral' },
   { val: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM (Yandex)', provider: 'yandex' },
   { val: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro (Yandex)', provider: 'yandex' },
   { val: 'github|openai/gpt-4o', label: 'GPT-4o (GitHub)', provider: 'github' },
@@ -213,12 +223,12 @@ var ALL_MODELS_CATALOG = [
 ];
 
 var appData = {
-  keys: { groq: '', yandex: '', github: '', gemini: '', openrouter: '' },
+  proxyUrl: DEFAULT_PROXY,
+  keys: { groq: '', mistral: '', yandex: '', github: '', gemini: '', openrouter: '' },
   yandexFolder: '',
-  yandexProxy: '',
   pin: '',
   selectedModel: 'multi|all',
-  multiSelected: ['groq|llama-3.3-70b-versatile', 'groq|qwen-2.5-coder-32b', 'yandex|aliceai-llm/latest', 'gemini|gemini-2.5-flash'],
+  multiSelected: ['groq|llama-3.3-70b-versatile', 'groq|qwen-2.5-coder-32b', 'github|openai/gpt-4o', 'gemini|gemini-2.5-flash'],
   activeChatId: null,
   chats: []
 };
@@ -247,11 +257,11 @@ window.onload = function() {
 
 function loadData() {
   try {
-    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aibox_data_v1') || 'null');
+    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aibox_data_v2') || localStorage.getItem('aibox_data_v1') || 'null');
     if (raw) {
+      appData.proxyUrl = raw.proxyUrl !== undefined ? raw.proxyUrl : DEFAULT_PROXY;
       appData.keys = Object.assign(appData.keys, raw.keys || {});
       appData.yandexFolder = raw.yandexFolder || '';
-      appData.yandexProxy = raw.yandexProxy || '';
       appData.pin = raw.pin || '';
       appData.selectedModel = raw.selectedModel || 'multi|all';
       if (Array.isArray(raw.multiSelected) && raw.multiSelected.length) appData.multiSelected = raw.multiSelected;
@@ -285,7 +295,7 @@ function bootUI() {
   if (sel) sel.value = appData.selectedModel;
   renderChatList();
   renderMessages();
-  var hasAnyKey = appData.keys.groq || appData.keys.yandex || appData.keys.github || appData.keys.gemini || appData.keys.openrouter;
+  var hasAnyKey = appData.keys.groq || appData.keys.mistral || appData.keys.yandex || appData.keys.github || appData.keys.gemini || appData.keys.openrouter;
   if (!hasAnyKey) setTimeout(openSettings, 400);
 }
 
@@ -294,10 +304,11 @@ function closeSidebarMobile() { document.getElementById('sidebar').classList.rem
 function saveSelectedModel() { appData.selectedModel = document.getElementById('modelSelect').value; saveData(); }
 
 function openSettings() {
+  document.getElementById('proxyUrlInput').value = appData.proxyUrl || DEFAULT_PROXY;
   document.getElementById('keyGroq').value = appData.keys.groq || '';
+  document.getElementById('keyMistral').value = appData.keys.mistral || '';
   document.getElementById('keyYandex').value = appData.keys.yandex || '';
   document.getElementById('yandexFolder').value = appData.yandexFolder || '';
-  document.getElementById('yandexProxy').value = appData.yandexProxy || '';
   document.getElementById('keyGithub').value = appData.keys.github || '';
   document.getElementById('keyGemini').value = appData.keys.gemini || '';
   document.getElementById('keyOpenrouter').value = appData.keys.openrouter || '';
@@ -323,10 +334,11 @@ function openSettings() {
 function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
 
 function saveSettings() {
+  appData.proxyUrl = document.getElementById('proxyUrlInput').value.trim();
   appData.keys.groq = document.getElementById('keyGroq').value.trim();
+  appData.keys.mistral = document.getElementById('keyMistral').value.trim();
   appData.keys.yandex = document.getElementById('keyYandex').value.trim();
   appData.yandexFolder = document.getElementById('yandexFolder').value.trim();
-  appData.yandexProxy = document.getElementById('yandexProxy').value.trim();
   appData.keys.github = document.getElementById('keyGithub').value.trim();
   appData.keys.gemini = document.getElementById('keyGemini').value.trim();
   appData.keys.openrouter = document.getElementById('keyOpenrouter').value.trim();
@@ -564,12 +576,12 @@ function renderMessages() {
   if (!chat || !chat.messages.length) {
     var welcome = document.createElement('div');
     welcome.style.cssText = 'text-align:center;color:var(--m);margin:auto;max-width:480px;padding:24px;';
-    welcome.innerHTML = '<h2 style="color:var(--t);margin-bottom:8px;">👋 Добро пожаловать в AIbox</h2><p style="font-size:14px;line-height:1.5;">Выберите режим <b>🚀 Все выбранные модели (во вкладках)</b> или одну конкретную нейросеть (Groq, Яндекс Алиса, GitHub, Gemini), прикрепите файл и отправьте задачу.</p>';
+    welcome.innerHTML = '<h2 style="color:var(--t);margin-bottom:8px;">👋 Добро пожаловать в AIbox</h2><p style="font-size:14px;line-height:1.5;">Выберите режим <b>🚀 Все выбранные модели (во вкладках)</b> или одну конкретную нейросеть (Groq, Mistral, Алиса, GitHub, Gemini), прикрепите файл и отправьте задачу.</p>';
     box.appendChild(welcome);
     return;
   }
 
-  chat.messages.forEach(function(m, msgIdx) {
+  chat.messages.forEach(function(m) {
     var wrap = document.createElement('div');
     wrap.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
 
@@ -655,6 +667,13 @@ function extractMsgText(m) {
     return m.responses.at(idx).text || '';
   }
   return m.content || '';
+}
+
+function buildProxiedUrl(targetUrl, useProxy) {
+  var pUrl = (appData.proxyUrl || '').trim();
+  if (!useProxy || !pUrl) return targetUrl;
+  var base = pUrl.endsWith('/') ? pUrl : (pUrl + '/');
+  return base + '?url=' + encodeURIComponent(targetUrl);
 }
 
 async function sendMessage() {
@@ -773,19 +792,25 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     return dataGr.choices.at(0).message.content;
   }
 
+  if (provider === 'mistral') {
+    var resMs = await fetch('https://mistral.ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
+    });
+    var dataMs = await resMs.json();
+    if (!resMs.ok) throw new Error((dataMs.error && dataMs.error.message) || (dataMs.message) || JSON.stringify(dataMs));
+    return dataMs.choices.at(0).message.content;
+  }
+
   if (provider === 'yandex') {
     if (!appData.yandexFolder) throw new Error('Не указан Folder ID каталога Яндекс Облака в настройках ⚙️ Ключи');
     var yxMsgs = [{ role: 'system', text: SYSTEM_PROMPT }];
     historyMsgs.forEach(function(m) {
       yxMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', text: extractMsgText(m) });
     });
-    var targetUrl = 'https://yandex.net';
-    if (appData.yandexProxy) {
-      targetUrl = appData.yandexProxy.endsWith('?') || appData.yandexProxy.endsWith('/')
-        ? (appData.yandexProxy + targetUrl)
-        : (appData.yandexProxy + encodeURIComponent(targetUrl));
-    }
-    var resYx = await fetch(targetUrl, {
+    var yxUrl = buildProxiedUrl('https://yandex.net', true);
+    var resYx = await fetch(yxUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -804,7 +829,8 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   }
 
   if (provider === 'github') {
-    var resGh = await fetch('https://github.ai', {
+    var ghUrl = buildProxiedUrl('https://github.ai', true);
+    var resGh = await fetch(ghUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
@@ -815,7 +841,8 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   }
 
   if (provider === 'openrouter') {
-    var resOr = await fetch('https://openrouter.ai', {
+    var orUrl = buildProxiedUrl('https://openrouter.ai', true);
+    var resOr = await fetch(orUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -837,8 +864,9 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         parts: [{ text: extractMsgText(m) }]
       };
     });
-    var urlGem = 'https://googleapis.com' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
-    var resGem = await fetch(urlGem, {
+    var rawGemUrl = 'https://googleapis.com' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    var gemUrl = buildProxiedUrl(rawGemUrl, true);
+    var resGem = await fetch(gemUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
