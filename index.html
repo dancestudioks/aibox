@@ -14,12 +14,14 @@ body { margin: 0; background: #f1f5f9; color: var(--t); height: 100dvh; display:
 header { background: var(--bg); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
 .brand span { background: linear-gradient(135deg, #8b5cf6, #3b82f6); padding: 3px 8px; border-radius: 7px; font-size: 12px; }
-.hdr-controls { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; max-width: 620px; }
-select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 320px; width: 100%; cursor: pointer; }
+.hdr-controls { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; max-width: 720px; }
+select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 340px; width: 100%; cursor: pointer; }
+.web-toggle { display: inline-flex; align-items: center; gap: 5px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; user-select: none; }
+.web-toggle input { accent-color: #10b981; margin: 0; width: 15px; height: 15px; cursor: pointer; }
 .icon-btn { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .icon-btn:hover { background: #334155; }
 .main-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
-.sidebar { width: 260px; background: #fff; border-right: 1px solid var(--b); display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.25s; z-index: 25; }
+.sidebar { width: 250px; background: #fff; border-right: 1px solid var(--b); display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.25s; z-index: 25; }
 .sidebar-top { padding: 10px; border-bottom: 1px solid var(--b); display: flex; gap: 6px; }
 .btn-new { flex: 1; background: var(--p); color: #fff; border: none; border-radius: 9px; padding: 9px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
 .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
@@ -32,12 +34,12 @@ select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; 
 .sidebar-foot { padding: 10px; border-top: 1px solid var(--b); display: flex; gap: 6px; }
 .foot-btn { flex: 1; background: #f1f5f9; color: var(--t); border: 1px solid var(--b); border-radius: 8px; padding: 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
 .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; }
-.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
 .msg { max-width: 100%; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
 .msg.user { align-items: flex-end; }
 .msg.ai { align-items: flex-start; }
 .bubble { padding: 12px 15px; border-radius: 14px; font-size: 14px; line-height: 1.55; max-width: 100%; word-wrap: break-word; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-.msg.user .bubble { background: var(--p); color: #fff; border-bottom-right-radius: 4px; }
+.msg.user .bubble { background: var(--p); color: #fff; border-bottom-right-radius: 4px; max-width: 86%; }
 .msg.ai .bubble { background: #fff; color: var(--t); border: 1px solid var(--b); border-bottom-left-radius: 4px; width: 100%; }
 .msg-meta { font-size: 11px; color: var(--m); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
 .resp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--b); }
@@ -53,9 +55,9 @@ select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; 
 .code-actions { display: flex; gap: 6px; }
 .btn-dl { background: var(--s); color: #fff; border: none; border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .btn-cp { background: #334155; color: #fff; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-pre.code-body { margin: 0; padding: 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre; line-height: 1.45; }
+pre.code-body { margin: 0; padding: 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; max-height: 360px; overflow: auto; white-space: pre; line-height: 1.45; }
 .composer { background: #fff; border-top: 1px solid var(--b); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; }
-.composer-inner { max-width: 880px; margin: 0 auto; }
+.composer-inner { max-width: 100%; margin: 0 auto; }
 .attach-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .attach-chip { background: #ede9fe; color: var(--p); border: 1px solid #c4b5fd; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .attach-chip button { background: none; border: none; color: var(--d); font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }
@@ -89,30 +91,34 @@ textarea#promptInput:focus { border-color: var(--p); }
     <div class="brand"><span>AI</span> AIbox</div>
   </div>
   <div class="hdr-controls">
-        <select id="modelSelect" class="model-sel" onchange="saveSelectedModel()">
+    <label class="web-toggle" title="Подтягивать актуальные данные из интернета и текущую дату">
+      <input type="checkbox" id="webSearchChk" checked onchange="saveWebSearchPref()">
+      <span>🌐 Веб-поиск</span>
+    </label>
+    <select id="modelSelect" class="model-sel" onchange="saveSelectedModel()">
       <optgroup label="🚀 Мульти-режим (ответы во вкладках)">
         <option value="multi|all">🚀 Все выбранные модели (во вкладках)</option>
       </optgroup>
-      <optgroup label="🟣 Яндекс Алиса / YandexGPT (Работает!)">
+      <optgroup label="🟣 Яндекс Алиса / YandexGPT">
         <option value="yandex|aliceai-llm/latest">Алиса AI LLM — 📝 Текстовая (лучший русский)</option>
         <option value="yandex|yandexgpt/latest">YandexGPT Pro — 📝 Деловые тексты и сводки</option>
       </optgroup>
-      <optgroup label="⚡ Groq (Актуальные модели 2026)">
+      <optgroup label="⚡ Groq (Актуальные модели)">
         <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 🏆 Мощная для логики и кода</option>
         <option value="groq|qwen/qwen3.8-27b">Qwen 3.8 27B — 💻 Для программирования и текстов</option>
         <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Сверхбыстрая текстовая</option>
       </optgroup>
-      <optgroup label="🔵 Google Gemini (Актуальные модели 2026)">
+      <optgroup label="🔵 Google Gemini (Актуальные модели)">
         <option value="gemini|gemini-3.5-flash-lite">Gemini 3.5 Flash Lite — ⚡ Быстрая для больших файлов</option>
         <option value="gemini|gemini-3.8-flash">Gemini 3.8 Flash — 🏆 Продвинутая для проектов</option>
-      </optgroup>
-      <optgroup label="🔥 Mistral AI (Бесплатный тариф)">
-        <option value="mistral|mistral-small-latest">Mistral Small — 📝 Быстрая текстовая</option>
-        <option value="mistral|open-mistral-nemo">Mistral Nemo — 💻 Универсальная (код и текст)</option>
       </optgroup>
       <optgroup label="🟢 GitHub Models">
         <option value="github|openai/gpt-4o">GPT-4o — 🏆 Самая продвинутая универсальная</option>
         <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 — 🏆 Логика и сложный код</option>
+      </optgroup>
+      <optgroup label="🔥 Mistral AI">
+        <option value="mistral|mistral-small-latest">Mistral Small — 📝 Быстрая текстовая</option>
+        <option value="mistral|open-mistral-nemo">Mistral Nemo — 💻 Универсальная (код и текст)</option>
       </optgroup>
       <optgroup label="🟠 OpenRouter">
         <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free — 💻 Сильная для кода и текстов</option>
@@ -173,25 +179,25 @@ textarea#promptInput:focus { border-color: var(--p); }
 
     <label>🌐 URL личного ретранслятора Google Apps Script (работа без VPN)</label>
     <input type="text" id="proxyUrlInput" placeholder="https://google.com">
-    <span class="hint">Через него автоматически идут запросы ко всем моделям без VPN.</span>
+    <span class="hint">Через него автоматически идут запросы ко всем моделям и веб-поиск без VPN.</span>
 
-    <label>⚡ Groq API Key (Llama 3.3, Qwen Coder, DeepSeek R1)</label>
+    <label>⚡ Groq API Key (GPT-OSS 120B, Qwen 3.8 27B, GPT-OSS 20B)</label>
     <input type="password" id="keyGroq" placeholder="gsk_...">
-    <span class="hint">Где взять: ://groq.com → Start Building → API Keys → Create API Key.</span>
+    <span class="hint">Где взять: ://groq.com → API Keys → Create API Key.</span>
 
-    <label>🔥 Mistral AI API Key (Mistral Large, Codestral для кода)</label>
+    <label>🔥 Mistral AI API Key (Mistral Small, Mistral Nemo)</label>
     <input type="password" id="keyMistral" placeholder="...">
     <span class="hint">Где взять: console.mistral.ai → API Keys → Create new key.</span>
 
-    <label>🟢 GitHub Token (GPT-4o, DeepSeek R1 — самые продвинутые)</label>
-    <input type="password" id="keyGithub" placeholder="github_pat_... или ghp_...">
-    <span class="hint">Где взять: github.com → Settings → Developer settings → Fine-grained tokens → Account → Models: Read-only.</span>
+    <label>🟢 GitHub Token (GPT-4o, DeepSeek R1)</label>
+    <input type="password" id="keyGithub" placeholder="github_pat_...">
+    <span class="hint">Где взять: github.com → Settings → Developer settings → Fine-grained tokens → Models: Read-only.</span>
 
-    <label>🔵 Google Gemini API Key (Gemini 2.5 Flash / Pro)</label>
-    <input type="password" id="keyGemini" placeholder="AIzaSy...">
+    <label>🔵 Google Gemini API Key (Gemini 3.5 Flash Lite / 3.8 Flash)</label>
+    <input type="password" id="keyGemini" placeholder="AQ.Ab8... или AIzaSy...">
     <span class="hint">Где взять: Google Cloud Console → Gemini API → Credentials → Create API key.</span>
 
-    <label>🟠 OpenRouter API Key (DeepSeek V3 / R1 Free)</label>
+    <label>🟠 OpenRouter API Key (DeepSeek V3 Free)</label>
     <input type="password" id="keyOpenrouter" placeholder="sk-or-v1-...">
     <span class="hint">Где взять: openrouter.ai → Keys → Create Key.</span>
 
@@ -210,7 +216,7 @@ textarea#promptInput:focus { border-color: var(--p); }
   </div>
 </div>
 <script>
-var STORAGE_KEY = 'aibox_data_v3';
+var STORAGE_KEY = 'aibox_data_v4';
 var DEFAULT_PROXY = 'https://google.com';
 
 var ALL_MODELS_CATALOG = [
@@ -221,19 +227,20 @@ var ALL_MODELS_CATALOG = [
   { val: 'groq|openai/gpt-oss-20b', label: 'GPT-OSS 20B — ⚡ Быстрая (Groq)', provider: 'groq' },
   { val: 'gemini|gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite — ⚡ Быстрая (Google)', provider: 'gemini' },
   { val: 'gemini|gemini-3.8-flash', label: 'Gemini 3.8 Flash — 🏆 Для проектов (Google)', provider: 'gemini' },
-  { val: 'mistral|mistral-small-latest', label: 'Mistral Small — 📝 Текстовая (Mistral)', provider: 'mistral' },
-  { val: 'mistral|open-mistral-nemo', label: 'Mistral Nemo — 💻 Код и текст (Mistral)', provider: 'mistral' },
   { val: 'github|openai/gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)', provider: 'github' },
-  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 — 🏆 Логика и код (GitHub)', provider: 'github' }
+  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 — 🏆 Логика и код (GitHub)', provider: 'github' },
+  { val: 'mistral|mistral-small-latest', label: 'Mistral Small — 📝 Текстовая (Mistral)', provider: 'mistral' },
+  { val: 'mistral|open-mistral-nemo', label: 'Mistral Nemo — 💻 Код и текст (Mistral)', provider: 'mistral' }
 ];
 
 var appData = {
   proxyUrl: DEFAULT_PROXY,
+  webSearch: true,
   keys: { groq: '', mistral: '', yandex: '', github: '', gemini: '', openrouter: '' },
   yandexFolder: '',
   pin: '',
   selectedModel: 'multi|all',
-  multiSelected: ['groq|llama-3.3-70b-versatile', 'groq|qwen-2.5-coder-32b', 'yandex|aliceai-llm/latest', 'gemini|gemini-2.5-flash'],
+  multiSelected: ['yandex|aliceai-llm/latest', 'groq|openai/gpt-oss-120b', 'groq|qwen/qwen3.8-27b', 'gemini|gemini-3.5-flash-lite', 'github|openai/gpt-4o'],
   activeChatId: null,
   chats: []
 };
@@ -262,10 +269,11 @@ window.onload = function() {
 
 function loadData() {
   try {
-    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aibox_data_v2') || localStorage.getItem('aibox_data_v1') || 'null');
+    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aibox_data_v3') || localStorage.getItem('aibox_data_v2') || 'null');
     if (raw) {
       var savedProxy = (raw.proxyUrl || '').trim();
       appData.proxyUrl = (!savedProxy || savedProxy.indexOf('workers.dev') !== -1) ? DEFAULT_PROXY : savedProxy;
+      appData.webSearch = raw.webSearch !== undefined ? Boolean(raw.webSearch) : true;
       appData.keys = Object.assign(appData.keys, raw.keys || {});
       appData.yandexFolder = raw.yandexFolder || '';
       appData.pin = raw.pin || '';
@@ -299,6 +307,8 @@ function checkUnlockPin() {
 function bootUI() {
   var sel = document.getElementById('modelSelect');
   if (sel) sel.value = appData.selectedModel;
+  var ws = document.getElementById('webSearchChk');
+  if (ws) ws.checked = appData.webSearch;
   renderChatList();
   renderMessages();
   var hasAnyKey = appData.keys.groq || appData.keys.mistral || appData.keys.yandex || appData.keys.github || appData.keys.gemini || appData.keys.openrouter;
@@ -308,6 +318,7 @@ function bootUI() {
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 function closeSidebarMobile() { document.getElementById('sidebar').classList.remove('open'); }
 function saveSelectedModel() { appData.selectedModel = document.getElementById('modelSelect').value; saveData(); }
+function saveWebSearchPref() { appData.webSearch = document.getElementById('webSearchChk').checked; saveData(); }
 
 function openSettings() {
   var curProxy = (appData.proxyUrl || '').trim();
@@ -585,7 +596,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var welcome = document.createElement('div');
     welcome.style.cssText = 'text-align:center;color:var(--m);margin:auto;max-width:520px;padding:24px;';
-    welcome.innerHTML = '<h2 style="color:var(--t);margin-bottom:8px;">👋 Добро пожаловать в AIbox</h2><p style="font-size:14px;line-height:1.5;">Выберите режим <b>🚀 Все выбранные модели (во вкладках)</b> или одну конкретную нейросеть, прикрепите файл и отправьте задачу. Ответы подгружаются мгновенно по мере готовности!</p>';
+    welcome.innerHTML = '<h2 style="color:var(--t);margin-bottom:8px;">👋 Добро пожаловать в AIbox</h2><p style="font-size:14px;line-height:1.5;">Выберите режим <b>🚀 Все выбранные модели (во вкладках)</b> или одну конкретную нейросеть, прикрепите файл и отправьте задачу. Включённый <b>🌐 Веб-поиск</b> автоматически подтягивает свежие данные и текущую дату!</p>';
     box.appendChild(welcome);
     return;
   }
@@ -601,7 +612,6 @@ function renderMessages(preserveScroll) {
 
     var bubble = document.createElement('div');
     bubble.className = 'bubble';
-    if (m.role === 'user') bubble.style.maxWidth = '85%';
 
     if (m.files && m.files.length) {
       m.files.forEach(function(fn) {
@@ -689,12 +699,13 @@ async function proxyFetchJson(targetUrl, options, timeoutMs) {
   if (!pUrl) pUrl = DEFAULT_PROXY;
 
   var controller = new AbortController();
-  var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 45000);
+  var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 90000);
 
   try {
+    var reqMethod = options.method || 'POST';
     var packet = JSON.stringify({
       url: targetUrl,
-      method: 'POST',
+      method: reqMethod,
       headers: options.headers || {},
       body: options.body || ''
     });
@@ -722,16 +733,37 @@ async function proxyFetchJson(targetUrl, options, timeoutMs) {
     try {
       parsedBody = envelope.text ? JSON.parse(envelope.text) : {};
     } catch (parseErr) {
-      parsedBody = { error: { message: envelope.text || 'Пустой ответ' } };
+      parsedBody = { error: { message: envelope.text || 'Пустой ответ' }, rawText: envelope.text || '' };
     }
     return { ok: envelope.status >= 200 && envelope.status < 300, status: envelope.status, data: parsedBody };
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new Error('Превышено время ожидания ответа (45 сек).');
+      throw new Error('Превышено время ожидания ответа (90 сек).');
     }
     throw err;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function fetchLiveWebContext(queryText) {
+  if (!appData.webSearch || !queryText) return '';
+  try {
+    var cleanQ = queryText.slice(0, 180).trim();
+    var ddgHost = ['https://api', 'duckduckgo', 'com'].join('.');
+    var ddgUrl = ddgHost + '/?q=' + encodeURIComponent(cleanQ) + '&format=json&no_html=1&skip_disambig=1';
+    var res = await proxyFetchJson(ddgUrl, { method: 'GET' }, 12000);
+    if (!res.ok || !res.data) return '';
+    var snippets = [];
+    if (res.data.AbstractText) snippets.push(res.data.AbstractText);
+    if (Array.isArray(res.data.RelatedTopics)) {
+      res.data.RelatedTopics.slice(0, 4).forEach(function(item) {
+        if (item && item.Text) snippets.push(item.Text);
+      });
+    }
+    return snippets.length ? snippets.join('\n- ') : '';
+  } catch (e) {
+    return '';
   }
 }
 
@@ -814,18 +846,19 @@ async function sendMessage() {
   renderAttachBar();
   saveData();
   renderChatList();
-  renderMessages();
+  renderMessages(false);
 
   isGenerating = true;
   var sendBtn = document.getElementById('sendBtn');
   sendBtn.disabled = true;
   sendBtn.textContent = '⏳ Ждём...';
 
+  var webContext = await fetchLiveWebContext(userText);
   var finishedCount = 0;
   var firstDoneSwitched = false;
 
   targets.forEach(function(t, idx) {
-    callAIProvider(t.provider, t.modelId, appData.keys[t.provider], historySnapshot)
+    callAIProvider(t.provider, t.modelId, appData.keys[t.provider], historySnapshot, webContext)
       .then(function(txt) {
         aiMsgObj.responses[idx] = { modelLabel: t.modelLabel, text: txt, isError: false, isPending: false };
         if (!firstDoneSwitched) {
@@ -853,9 +886,29 @@ async function sendMessage() {
       });
   });
 }
+function trimHistoryForGroq(msgs, maxChars) {
+  var res = [];
+  var total = 0;
+  for (var i = msgs.length - 1; i >= 0; i--) {
+    var m = msgs[i];
+    if (m.isPending) continue;
+    var txt = extractMsgText(m);
+    if (txt.length > maxChars) txt = txt.slice(0, maxChars) + '\n...(текст сокращён под лимит Groq)';
+    if (total + txt.length > maxChars && res.length > 0) break;
+    res.unshift({ role: m.role === 'user' ? 'user' : 'assistant', content: txt });
+    total += txt.length;
+  }
+  return res;
+}
 
-async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
-  var openAiStyleMsgs = [{ role: 'system', content: SYSTEM_PROMPT }];
+async function callAIProvider(provider, modelId, apiKey, historyMsgs, webContext) {
+  var nowStr = new Date().toLocaleString('ru-RU', { dateStyle: 'full', timeStyle: 'short' });
+  var liveSystemPrompt = SYSTEM_PROMPT + '\nТекущая дата и время: ' + nowStr + '.';
+  if (webContext) {
+    liveSystemPrompt += '\nАктуальные данные из интернета по запросу пользователя:\n- ' + webContext;
+  }
+
+  var openAiStyleMsgs = [{ role: 'system', content: liveSystemPrompt }];
   historyMsgs.forEach(function(m) {
     if (!m.isPending) {
       openAiStyleMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', content: extractMsgText(m) });
@@ -864,10 +917,12 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
 
   if (provider === 'groq') {
     var grHost = ['https://api', 'groq', 'com'].join('.');
+    var groqMsgs = [{ role: 'system', content: liveSystemPrompt }].concat(trimHistoryForGroq(historyMsgs, 12000));
     var resGr = await proxyFetchJson(grHost + '/openai/v1/chat/completions', {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 45000);
+      body: JSON.stringify({ model: modelId, messages: groqMsgs, temperature: 0.3 })
+    }, 60000);
     if (!resGr.ok) throw new Error((resGr.data.error && resGr.data.error.message) || JSON.stringify(resGr.data));
     return resGr.data.choices.at(0).message.content;
   }
@@ -875,16 +930,17 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   if (provider === 'mistral') {
     var msHost = ['https://api', 'mistral', 'ai'].join('.');
     var resMs = await proxyFetchJson(msHost + '/v1/chat/completions', {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 45000);
+    }, 60000);
     if (!resMs.ok) throw new Error((resMs.data.error && resMs.data.error.message) || (resMs.data.message) || JSON.stringify(resMs.data));
     return resMs.data.choices.at(0).message.content;
   }
 
   if (provider === 'yandex') {
     if (!appData.yandexFolder) throw new Error('Не указан Folder ID каталога Яндекс Облака в настройках ⚙️ Ключи');
-    var yxMsgs = [{ role: 'system', text: SYSTEM_PROMPT }];
+    var yxMsgs = [{ role: 'system', text: liveSystemPrompt }];
     historyMsgs.forEach(function(m) {
       if (!m.isPending) {
         yxMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', text: extractMsgText(m) });
@@ -892,6 +948,7 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     });
     var yxHost = ['https://llm', 'api', 'cloud', 'yandex', 'net'].join('.');
     var resYx = await proxyFetchJson(yxHost + '/foundationModels/v1/completion', {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Api-Key ' + apiKey,
@@ -902,22 +959,21 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         completionOptions: { stream: false, temperature: 0.3, maxTokens: 4000 },
         messages: yxMsgs
       })
-    }, 45000);
+    }, 60000);
     if (!resYx.ok) throw new Error((resYx.data.error && resYx.data.error.message) || (resYx.data.message) || JSON.stringify(resYx.data));
     return resYx.data.result.alternatives.at(0).message.text;
   }
-
-      if (provider === 'github') {
+  if (provider === 'github') {
     var ghHost = ['https://models', 'github', 'ai'].join('.');
     var resGh = await proxyFetchJson(ghHost + '/inference/chat/completions', {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
+        'Accept': 'application/json',
         'Authorization': 'Bearer ' + apiKey
       },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 45000);
+    }, 90000);
     if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || resGh.data.message || JSON.stringify(resGh.data));
     if (resGh.data && Array.isArray(resGh.data.choices) && resGh.data.choices.length) {
       return resGh.data.choices.at(0).message.content;
@@ -925,10 +981,10 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     throw new Error('Неожиданный ответ GitHub: ' + JSON.stringify(resGh.data));
   }
 
-
   if (provider === 'openrouter') {
     var orHost = ['https://openrouter', 'ai'].join('.');
     var resOr = await proxyFetchJson(orHost + '/api/v1/chat/completions', {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + apiKey,
@@ -936,7 +992,7 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         'X-Title': 'AIbox'
       },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 45000);
+    }, 60000);
     if (!resOr.ok) throw new Error((resOr.data.error && resOr.data.error.message) || JSON.stringify(resOr.data));
     return resOr.data.choices.at(0).message.content;
   }
@@ -953,14 +1009,19 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
     });
     var gemHost = ['https://generativelanguage', 'googleapis', 'com'].join('.');
     var rawGemUrl = gemHost + '/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    var gemPayload = {
+      systemInstruction: { parts: [{ text: liveSystemPrompt }] },
+      contents: contents,
+      generationConfig: { temperature: 0.3 }
+    };
+    if (appData.webSearch) {
+      gemPayload.tools = [{ googleSearch: {} }];
+    }
     var resGem = await proxyFetchJson(rawGemUrl, {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: contents,
-        generationConfig: { temperature: 0.3 }
-      })
-    }, 45000);
+      body: JSON.stringify(gemPayload)
+    }, 90000);
     if (!resGem.ok) throw new Error((resGem.data.error && resGem.data.error.message) || JSON.stringify(resGem.data));
     return resGem.data.candidates.at(0).content.parts.at(0).text;
   }
@@ -986,7 +1047,7 @@ function importAllHistory(inp) {
         if (!appData.chats.length) createNewChat(true);
         saveData();
         renderChatList();
-        renderMessages();
+        renderMessages(false);
         showToast('История успешно загружена');
       } else {
         alert('Неверный формат файла истории');
