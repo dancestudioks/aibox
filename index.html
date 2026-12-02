@@ -690,13 +690,13 @@ async function proxyFetchJson(targetUrl, options, timeoutMs) {
   try {
     var packet = JSON.stringify({
       url: targetUrl,
-      method: options.method || 'POST',
+      method: 'POST',
       headers: options.headers || {},
       body: options.body || ''
     });
 
     var gasRes;
-    if (packet.length < 6500) {
+    if (packet.length < 6000) {
       gasRes = await fetch(pUrl + '?data=' + encodeURIComponent(packet), {
         method: 'GET',
         redirect: 'follow',
@@ -730,6 +730,7 @@ async function proxyFetchJson(targetUrl, options, timeoutMs) {
     clearTimeout(timer);
   }
 }
+
 async function sendMessage() {
   if (isGenerating) return;
   var inp = document.getElementById('promptInput');
@@ -848,6 +849,7 @@ async function sendMessage() {
       });
   });
 }
+
 async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   var openAiStyleMsgs = [{ role: 'system', content: SYSTEM_PROMPT }];
   historyMsgs.forEach(function(m) {
@@ -857,25 +859,23 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   });
 
   if (provider === 'groq') {
-    var resGr = await fetch('https://groq.com', {
-      method: 'POST',
+    var grHost = ['https://api', 'groq', 'com'].join('.');
+    var resGr = await proxyFetchJson(grHost + '/openai/v1/chat/completions', {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    });
-    var dataGr = await resGr.json();
-    if (!resGr.ok) throw new Error((dataGr.error && dataGr.error.message) || JSON.stringify(dataGr));
-    return dataGr.choices.at(0).message.content;
+    }, 45000);
+    if (!resGr.ok) throw new Error((resGr.data.error && resGr.data.error.message) || JSON.stringify(resGr.data));
+    return resGr.data.choices.at(0).message.content;
   }
 
   if (provider === 'mistral') {
-    var resMs = await fetch('https://mistral.ai', {
-      method: 'POST',
+    var msHost = ['https://api', 'mistral', 'ai'].join('.');
+    var resMs = await proxyFetchJson(msHost + '/v1/chat/completions', {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    });
-    var dataMs = await resMs.json();
-    if (!resMs.ok) throw new Error((dataMs.error && dataMs.error.message) || (dataMs.message) || JSON.stringify(dataMs));
-    return dataMs.choices.at(0).message.content;
+    }, 45000);
+    if (!resMs.ok) throw new Error((resMs.data.error && resMs.data.error.message) || (resMs.data.message) || JSON.stringify(resMs.data));
+    return resMs.data.choices.at(0).message.content;
   }
 
   if (provider === 'yandex') {
@@ -886,8 +886,8 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         yxMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', text: extractMsgText(m) });
       }
     });
-    var resYx = await proxyFetchJson('https://yandex.net', {
-      method: 'POST',
+    var yxHost = ['https://llm', 'api', 'cloud', 'yandex', 'net'].join('.');
+    var resYx = await proxyFetchJson(yxHost + '/foundationModels/v1/completion', {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Api-Key ' + apiKey,
@@ -904,18 +904,19 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
   }
 
   if (provider === 'github') {
-    var resGh = await proxyFetchJson('https://github.ai', {
-      method: 'POST',
+    var ghHost = ['https://models', 'inference', 'ai', 'azure', 'com'].join('.');
+    var cleanGhModel = modelId.indexOf('/') !== -1 ? modelId.split('/').at(1) : modelId;
+    var resGh = await proxyFetchJson(ghHost + '/chat/completions', {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
+      body: JSON.stringify({ model: cleanGhModel, messages: openAiStyleMsgs, temperature: 0.3 })
     }, 45000);
     if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || JSON.stringify(resGh.data));
     return resGh.data.choices.at(0).message.content;
   }
 
   if (provider === 'openrouter') {
-    var resOr = await proxyFetchJson('https://openrouter.ai', {
-      method: 'POST',
+    var orHost = ['https://openrouter', 'ai'].join('.');
+    var resOr = await proxyFetchJson(orHost + '/api/v1/chat/completions', {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + apiKey,
@@ -938,10 +939,9 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs) {
         });
       }
     });
-    var gemHost = 'https://' + '://googleapis.com' + '/v1beta/models/';
-    var rawGemUrl = gemHost + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    var gemHost = ['https://generativelanguage', 'googleapis', 'com'].join('.');
+    var rawGemUrl = gemHost + '/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
     var resGem = await proxyFetchJson(rawGemUrl, {
-      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
