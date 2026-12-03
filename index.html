@@ -1078,97 +1078,12 @@ document.addEventListener('keydown', function(e) {
     if (sm) sm.classList.add('hidden');
   }
 });
-
-function retryFailedModel(msgIdx, respIdx) {
-  var chat = (typeof chats !== 'undefined' ? chats : (state && state.chats ? state.chats : [])).find(function(c) {
-    return c.id === (typeof currentChatId !== 'undefined' ? currentChatId : state.currentChatId);
-  });
-  if (!chat || !chat.messages || !chat.messages[msgIdx]) return;
-
-  var aiMsg = chat.messages[msgIdx];
-  var resp = aiMsg.responses && aiMsg.responses[respIdx];
-  if (!resp) return;
-
-  var historySlice = chat.messages.slice(0, msgIdx);
-  var parts = String(resp.modelKey || '').split('|');
-  var provider = parts[0] || resp.provider;
-  var modelId = parts[1] || resp.modelId;
-
-  resp.status = 'pending';
-  resp.text = '⏳ Повторный запрос...';
-  if (typeof renderMessages === 'function') renderMessages(true);
-
-  var apiKey = '';
-  if (typeof settings !== 'undefined') {
-    apiKey = settings[provider] || settings[provider + 'Key'] || '';
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var sm = document.getElementById('settingsModal');
+    if (sm) sm.classList.add('hidden');
   }
-
-  var webCtx = '';
-  var webChk = document.getElementById('webSearchChk');
-  var lastUserMsg = historySlice.slice().reverse().find(function(m) { return m.role === 'user'; });
-
-  Promise.resolve()
-    .then(function() {
-      if (webChk && webChk.checked && lastUserMsg && typeof fetchLiveWebContext === 'function') {
-        return fetchLiveWebContext(lastUserMsg.text || lastUserMsg.content || '');
-      }
-      return '';
-    })
-    .then(function(ctx) {
-      webCtx = ctx || '';
-      if (typeof callAIProvider === 'function') {
-        return callAIProvider(provider, modelId, apiKey, historySlice, webCtx);
-      }
-      throw new Error('Функция callAIProvider не найдена');
-    })
-    .then(function(answer) {
-      resp.status = 'done';
-      resp.text = answer;
-      if (typeof saveData === 'function') saveData();
-      if (typeof renderMessages === 'function') renderMessages(true);
-    })
-    .catch(function(err) {
-      resp.status = 'error';
-      resp.text = 'Ошибка: ' + (err && err.message ? err.message : String(err));
-      if (typeof saveData === 'function') saveData();
-      if (typeof renderMessages === 'function') renderMessages(true);
-    });
-}
-
-var origRenderMessagesForRetry = renderMessages;
-renderMessages = function(preserveScroll) {
-  origRenderMessagesForRetry(preserveScroll);
-
-  var chat = (typeof chats !== 'undefined' ? chats : (state && state.chats ? state.chats : [])).find(function(c) {
-    return c.id === (typeof currentChatId !== 'undefined' ? currentChatId : state.currentChatId);
-  });
-  if (!chat || !chat.messages) return;
-
-  var bubbles = document.querySelectorAll('.messages .msg.ai .bubble');
-  var aiMsgIndices = [];
-  chat.messages.forEach(function(m, idx) {
-    if (m.role === 'assistant' || m.role === 'ai') aiMsgIndices.push(idx);
-  });
-
-  aiMsgIndices.forEach(function(msgIdx, bIdx) {
-    var bubble = bubbles[bIdx];
-    var aiMsg = chat.messages[msgIdx];
-    if (!bubble || !aiMsg || !aiMsg.responses) return;
-
-    var activeIdx = typeof aiMsg.activeTab === 'number' ? aiMsg.activeTab : 0;
-    var activeResp = aiMsg.responses[activeIdx];
-    if (activeResp && (activeResp.status === 'error' || String(activeResp.text || '').indexOf('Ошибка') === 0)) {
-      if (!bubble.querySelector('.btn-retry')) {
-        var rBtn = document.createElement('button');
-        rBtn.type = 'button';
-        rBtn.className = 'btn-retry';
-        rBtn.textContent = '🔄 Повторить запрос для этой модели';
-        rBtn.onclick = function() { retryFailedModel(msgIdx, activeIdx); };
-        bubble.appendChild(rBtn);
-      }
-    }
-  });
-};
+});
 </script>
 </body>
 </html>
