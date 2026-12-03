@@ -158,7 +158,6 @@ textarea#promptInput:focus { border-color: var(--p); }
   </main>
 </div>
 
-<!-- ЭКРАН PIN-БЛОКИРОВКИ -->
 <div id="pinLockModal" class="modal-bg hidden">
   <div class="modal-box" style="max-width:340px;text-align:center;">
     <h3 style="margin-top:0;">🔒 Вход в AIbox</h3>
@@ -168,43 +167,36 @@ textarea#promptInput:focus { border-color: var(--p); }
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК КЛЮЧЕЙ И ШПАРГАЛКИ -->
 <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this)closeSettings()">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <h3 style="margin:0;">⚙️ Ключи и шпаргалка AIbox</h3>
       <button class="foot-btn" style="flex:0;padding:5px 10px;" onclick="closeSettings()">✕</button>
     </div>
-    <span class="hint">Все модели здесь — текстовые (пишут код, тексты и анализируют файлы). Ключи хранятся только в памяти вашего браузера.</span>
+    <span class="hint">Все модели здесь — текстовые. Ключи хранятся только в памяти вашего браузера.</span>
 
-    <label>🌐 URL личного ретранслятора Google Apps Script (работа без VPN)</label>
+    <label>🌐 URL личного ретранслятора Google Apps Script</label>
     <input type="text" id="proxyUrlInput" placeholder="https://google.com">
     <span class="hint">Через него автоматически идут запросы ко всем моделям и веб-поиск без VPN.</span>
 
     <label>⚡ Groq API Key (GPT-OSS 120B, Qwen 3.8 27B, GPT-OSS 20B)</label>
     <input type="password" id="keyGroq" placeholder="gsk_...">
-    <span class="hint">Где взять: ://groq.com → API Keys → Create API Key.</span>
 
     <label>🔥 Mistral AI API Key (Mistral Small, Mistral Nemo)</label>
     <input type="password" id="keyMistral" placeholder="...">
-    <span class="hint">Где взять: console.mistral.ai → API Keys → Create new key.</span>
 
     <label>🟢 GitHub Token (GPT-4o, DeepSeek R1)</label>
     <input type="password" id="keyGithub" placeholder="github_pat_...">
-    <span class="hint">Где взять: github.com → Settings → Developer settings → Fine-grained tokens → Models: Read-only.</span>
 
     <label>🔵 Google Gemini API Key (Gemini 3.5 Flash Lite / 3.8 Flash)</label>
-    <input type="password" id="keyGemini" placeholder="AQ.Ab8... или AIzaSy...">
-    <span class="hint">Где взять: Google Cloud Console → Gemini API → Credentials → Create API key.</span>
+    <input type="password" id="keyGemini" placeholder="AIzaSy...">
 
     <label>🟠 OpenRouter API Key (DeepSeek V3 Free)</label>
     <input type="password" id="keyOpenrouter" placeholder="sk-or-v1-...">
-    <span class="hint">Где взять: openrouter.ai → Keys → Create Key.</span>
 
     <label>🟣 Яндекс Алиса / YandexGPT API Key + Folder ID</label>
-    <input type="password" id="keyYandex" placeholder="AQVN... (API-ключ сервисного аккаунта)">
-    <input type="text" id="yandexFolder" placeholder="b1g... (Идентификатор каталога / Folder ID)">
-    <span class="hint">Где взять: console.yandex.cloud → копируете Folder ID → Сервисные аккаунты → роль ai.languageModels.user → Создать API-ключ.</span>
+    <input type="password" id="keyYandex" placeholder="AQVN...">
+    <input type="text" id="yandexFolder" placeholder="b1g...">
 
     <label>🚀 Какие модели опрашивать в режиме «Все выбранные модели»:</label>
     <div id="multiModelsCheckList" class="multi-check-list"></div>
@@ -310,7 +302,7 @@ function bootUI() {
   var ws = document.getElementById('webSearchChk');
   if (ws) ws.checked = appData.webSearch;
   renderChatList();
-  renderMessages();
+  renderMessages(false);
   var hasAnyKey = appData.keys.groq || appData.keys.mistral || appData.keys.yandex || appData.keys.github || appData.keys.gemini || appData.keys.openrouter;
   if (!hasAnyKey) setTimeout(openSettings, 400);
 }
@@ -400,7 +392,7 @@ function createNewChat(skipRender) {
   saveData();
   if (!skipRender) {
     renderChatList();
-    renderMessages();
+    renderMessages(false);
     closeSidebarMobile();
   }
 }
@@ -409,7 +401,7 @@ function selectChat(id) {
   appData.activeChatId = id;
   saveData();
   renderChatList();
-  renderMessages();
+  renderMessages(false);
   closeSidebarMobile();
 }
 
@@ -421,7 +413,7 @@ function deleteChat(id, e) {
   else if (appData.activeChatId === id) appData.activeChatId = appData.chats.at(0).id;
   saveData();
   renderChatList();
-  renderMessages();
+  renderMessages(false);
 }
 
 function renderChatList() {
@@ -492,6 +484,11 @@ function downloadTextFile(filename, content) {
     URL.revokeObjectURL(url);
   }, 200);
 }
+var WORKING_GAS_PROXY = 'https://script.google.com/macros/s/AKfycbyUbCi8pbcgtr5XhwN4TPPiIr16WSwVJJ8BWcRqlINi5x0N7xmptAeJDR3a2oho2BkWWQ/exec';
+if (!appData.proxyUrl || appData.proxyUrl === 'https://google.com' || appData.proxyUrl.indexOf('workers.dev') !== -1) {
+  appData.proxyUrl = WORKING_GAS_PROXY;
+}
+
 function detectFilename(langTag, codeBody, index) {
   if (langTag && langTag.indexOf(':') !== -1) {
     return langTag.split(':').at(1).trim();
@@ -661,7 +658,7 @@ function renderMessages(preserveScroll) {
     box.appendChild(wrap);
   });
 
-    requestAnimationFrame(function() {
+  requestAnimationFrame(function() {
     if (preserveScroll) {
       box.scrollTop = prevScrollTop;
     } else {
@@ -713,7 +710,7 @@ async function proxyFetchJson(targetUrl, options, timeoutMs) {
     });
 
     var gasRes;
-      if (packet.length < 1500 && targetUrl.indexOf('github') === -1) {
+    if (packet.length < 1500 && targetUrl.indexOf('github') === -1) {
       gasRes = await fetch(pUrl + '?data=' + encodeURIComponent(packet), {
         method: 'GET',
         redirect: 'follow',
@@ -965,6 +962,7 @@ async function callAIProvider(provider, modelId, apiKey, historyMsgs, webContext
     if (!resYx.ok) throw new Error((resYx.data.error && resYx.data.error.message) || (resYx.data.message) || JSON.stringify(resYx.data));
     return resYx.data.result.alternatives.at(0).message.text;
   }
+
   if (provider === 'github') {
     var ghHost = ['https://models', 'github', 'ai'].join('.');
     var resGh = await proxyFetchJson(ghHost + '/inference/chat/completions', {
