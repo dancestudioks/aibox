@@ -89,6 +89,12 @@ html, body { height: 100vh; height: 100dvh; touch-action: manipulation; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
 .btn-retry { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; }
 .btn-retry:hover { background: #fecaca; }
+* { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.5) transparent; }
+@media (max-width: 480px) {
+  header { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
+  header select { max-width: 170px; font-size: 13px; padding: 6px 8px; }
+  header label { font-size: 12px; }
+}
 </style>
 </head>
 <body>
@@ -491,7 +497,7 @@ function downloadTextFile(filename, content) {
     URL.revokeObjectURL(url);
   }, 200);
 }
-var WORKING_GAS_PROXY = 'https://script.google.com/macros/s/AKfycbyUbCi8pbcgtr5XhwN4TPPiIr16WSwVJJ8BWcRqlINi5x0N7xmptAeJDR3a2oho2BkWWQ/exec';
+var WORKING_GAS_PROXY = 'https://script.google.com/macros/s/AKfycbxFRqot5-_ifMcTGDI5nzvrdX_GWysR_AWcAoBDyshrHRkz8L9SJ1eNs8XBZxCKd8x4oA/exec';
 if (!appData.proxyUrl || appData.proxyUrl === 'https://google.com' || appData.proxyUrl.indexOf('workers.dev') !== -1) {
   appData.proxyUrl = WORKING_GAS_PROXY;
 }
