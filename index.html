@@ -118,7 +118,7 @@ textarea#promptInput:focus { border-color: var(--p); }
       <optgroup label="Groq (Сверхбыстрые)">
         <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 💡 Логика и код (Groq)</option>
         <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Быстрая (Groq)</option>
-        <option value="groq|qwen/qwen-2.5-32b">Qwen 2.5 32B — 💻 Для кода (Groq)</option>
+        <option value="groq|qwen-qwq-32b">Qwen 2.5 32B — 💻 Для кода (Groq)</option>
         <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B — 🧠 Универсальная (Groq)</option>
       </optgroup>
       <optgroup label="GitHub Models (GPT-4o / DeepSeek)">
@@ -215,7 +215,7 @@ var ALL_MODELS = [
   { key: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro — 📝 Текстовая (Yandex)' },
   { key: 'groq|openai/gpt-oss-120b', label: 'GPT-OSS 120B — 💡 Логика и код (Groq)' },
   { key: 'groq|openai/gpt-oss-20b', label: 'GPT-OSS 20B — ⚡ Быстрая (Groq)' },
-  { key: 'groq|qwen/qwen-2.5-32b', label: 'Qwen 2.5 32B — 💻 Для кода (Groq)' },
+  { key: 'groq|qwen-qwq-32b', label: 'Qwen QwQ 32B — 💻 Для кода (Groq)' },
   { key: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B — 🧠 Универсальная (Groq)' },
   { key: 'github|gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)' },
   { key: 'github|DeepSeek-R1', label: 'DeepSeek-R1 — 🧠 Логика и код (GitHub)' },
@@ -738,12 +738,13 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
   var s = appData.settings || {};
   var sysPrompt = buildSystemPrompt(webContext);
 
-  var URL_GROQ = 'https://' + '://groq.com';
-  var URL_GITHUB = 'https://' + 'models.github.ai/inference/chat/completions';
-  var URL_MISTRAL = 'https://' + 'api.mistral.ai/v1/chat/completions';
-  var URL_OPENROUTER = 'https://' + 'openrouter.ai/api/v1/chat/completions';
-  var URL_YANDEX = 'https://' + 'llm.api.cloud.yandex.net/foundationModels/v1/completion';
-  var URL_GEMINI_BASE = 'https://' + '://googleapis.com';
+    var P = ['ht', 'tps://'].join('');
+  var URL_GROQ = P + '://groq.com';
+  var URL_GITHUB = P + 'models.github.ai/inference/chat/completions';
+  var URL_MISTRAL = P + 'api.mistral.ai/v1/chat/completions';
+  var URL_OPENROUTER = P + 'openrouter.ai/api/v1/chat/completions';
+  var URL_YANDEX = P + 'llm.api.cloud.yandex.net/foundationModels/v1/completion';
+  var URL_GEMINI_BASE = P + '://googleapis.com';
 
   var cleanMsgs = historyMsgs.map(function(m) {
     if (m.role === 'user') {
