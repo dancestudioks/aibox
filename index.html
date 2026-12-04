@@ -738,13 +738,13 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
   var s = appData.settings || {};
   var sysPrompt = buildSystemPrompt(webContext);
 
-    var P = ['ht', 'tps://'].join('');
-  var URL_GROQ = P + '://groq.com';
-  var URL_GITHUB = P + 'models.github.ai/inference/chat/completions';
-  var URL_MISTRAL = P + 'api.mistral.ai/v1/chat/completions';
-  var URL_OPENROUTER = P + 'openrouter.ai/api/v1/chat/completions';
-  var URL_YANDEX = P + 'llm.api.cloud.yandex.net/foundationModels/v1/completion';
-  var URL_GEMINI_BASE = P + '://googleapis.com';
+  var P = ['ht', 'tps://'].join('');
+  var URL_GROQ = P + ['://groq.com', 'openai', 'v1', 'chat', 'completions'].join('/');
+  var URL_GITHUB = P + ['models.github.ai', 'inference', 'chat', 'completions'].join('/');
+  var URL_MISTRAL = P + ['api.mistral.ai', 'v1', 'chat', 'completions'].join('/');
+  var URL_OPENROUTER = P + ['openrouter.ai', 'api', 'v1', 'chat', 'completions'].join('/');
+  var URL_YANDEX = P + ['llm.api.cloud.yandex.net', 'foundationModels', 'v1', 'completion'].join('/');
+  var URL_GEMINI = P + ['://googleapis.com', 'v1beta', 'models', modelId + ':generateContent?key=' + encodeURIComponent(s.geminiKey || '')].join('/');
 
   var cleanMsgs = historyMsgs.map(function(m) {
     if (m.role === 'user') {
@@ -756,19 +756,33 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
     return { role: 'assistant', content: ans };
   }).filter(function(m) { return m.content; });
 
+  function parseOpenAIStyle(res, providerName) {
+    var data;
+    try {
+      data = JSON.parse(res.body || '{}');
+    } catch (e) {
+      throw new Error('HTTP ' + (res.status || '?') + ' (' + providerName + '): ' + String(res.body || '').slice(0, 180));
+    }
+    if (data.error) {
+      throw new Error(data.error.message || JSON.stringify(data.error));
+    }
+    var choice = Array.isArray(data.choices) ? data.choices[0] : null;
+    var rawCont = choice && choice.message ? choice.message.content : '';
+    if (Array.isArray(rawCont)) {
+      rawCont = rawCont.map(function(part) { return part.text || ''; }).join('');
+    }
+    return rawCont || ('Пустой ответ от ' + providerName + ' (HTTP ' + (res.status || '?') + ')');
+  }
+
   if (provider === 'groq') {
     if (!s.groqKey) return Promise.reject(new Error('Не указан Groq API Key в ⚙️ Ключи'));
+    var realModel = (modelId === 'qwen/qwen-2.5-32b') ? 'qwen-qwq-32b' : modelId;
     var groqMsgs = [{ role: 'system', content: sysPrompt }].concat(trimHistoryForGroq(cleanMsgs, 12000));
     return proxyFetchJson(URL_GROQ, {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + s.groqKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: groqMsgs, temperature: 0.3 })
-    }).then(function(res) {
-      var data = JSON.parse(res.body || '{}');
-      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-      var choice = data.choices && data.choices[0];
-      return (choice && choice.message && choice.message.content) || 'Пустой ответ от Groq';
-    });
+      body: JSON.stringify({ model: realModel, messages: groqMsgs, temperature: 0.3 })
+    }).then(function(res) { return parseOpenAIStyle(res, 'Groq'); });
   }
 
   if (provider === 'github') {
@@ -782,13 +796,7 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ model: modelId, messages: ghMsgs, temperature: 0.3 })
-    }).then(function(res) {
-      var data;
-      try { data = JSON.parse(res.body || '{}'); } catch (e) { throw new Error('Неожиданный ответ GitHub: ' + String(res.body || '').slice(0, 140)); }
-      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-      var choice = data.choices && data.choices[0];
-      return (choice && choice.message && choice.message.content) || 'Пустой ответ от GitHub Models';
-    });
+    }).then(function(res) { return parseOpenAIStyle(res, 'GitHub Models'); });
   }
 
   if (provider === 'mistral') {
@@ -798,12 +806,7 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + s.mistralKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: modelId, messages: msMsgs, temperature: 0.3 })
-    }).then(function(res) {
-      var data = JSON.parse(res.body || '{}');
-      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-      var choice = data.choices && data.choices[0];
-      return (choice && choice.message && choice.message.content) || 'Пустой ответ от Mistral';
-    });
+    }).then(function(res) { return parseOpenAIStyle(res, 'Mistral'); });
   }
 
   if (provider === 'openrouter') {
@@ -818,12 +821,7 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ model: modelId, messages: orMsgs, temperature: 0.3 })
-    }).then(function(res) {
-      var data = JSON.parse(res.body || '{}');
-      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-      var choice = data.choices && data.choices[0];
-      return (choice && choice.message && choice.message.content) || 'Пустой ответ от OpenRouter';
-    });
+    }).then(function(res) { return parseOpenAIStyle(res, 'OpenRouter'); });
   }
 
   if (provider === 'yandex') {
@@ -844,9 +842,10 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
         messages: yaMsgs
       })
     }).then(function(res) {
-      var data = JSON.parse(res.body || '{}');
+      var data;
+      try { data = JSON.parse(res.body || '{}'); } catch (e) { throw new Error('HTTP ' + res.status + ' (Yandex): ' + String(res.body || '').slice(0, 180)); }
       if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-      var alt = data.result && data.result.alternatives && data.result.alternatives[0];
+      var alt = data.result && Array.isArray(data.result.alternatives) ? data.result.alternatives[0] : null;
       return (alt && alt.message && alt.message.text) || 'Пустой ответ от Яндекс Облака';
     });
   }
@@ -863,15 +862,16 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
     };
     if (appData.webSearch) gemBody.tools = [{ googleSearch: {} }];
 
-    return proxyFetchJson(URL_GEMINI_BASE + modelId + ':generateContent?key=' + encodeURIComponent(s.geminiKey), {
+    return proxyFetchJson(URL_GEMINI, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(gemBody)
     }).then(function(res) {
-      var data = JSON.parse(res.body || '{}');
+      var data;
+      try { data = JSON.parse(res.body || '{}'); } catch (e) { throw new Error('HTTP ' + res.status + ' (Gemini): ' + String(res.body || '').slice(0, 180)); }
       if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-      var cand = data.candidates && data.candidates[0];
-      var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
+      var cand = Array.isArray(data.candidates) ? data.candidates[0] : null;
+      var part = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts[0] : null;
       return (part && part.text) || 'Пустой ответ от Gemini';
     });
   }
