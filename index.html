@@ -120,19 +120,19 @@ textarea#promptInput:focus { border-color: var(--p); }
       <optgroup label="Groq (Сверхбыстрые)">
         <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 💡 Логика и код (Groq)</option>
         <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Быстрая (Groq)</option>
-        <option value="groq|qwen-qwq-32b">Qwen QwQ 32B — 💻 Для кода (Groq)</option>
-        <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B — 🧠 Универсальная (Groq)</option>
+        <option value="groq|qwen/qwen3.8-27b">Qwen 3.8 27B — 💻 Для кода (Groq)</option>
       </optgroup>
-      <optgroup label="GitHub Models (GPT-4o / DeepSeek)">
+      <optgroup label="GitHub Models (GPT-4o / DeepSeek / Llama)">
         <option value="github|gpt-4o">GPT-4o — 🏆 Самая продвинутая (GitHub)</option>
         <option value="github|DeepSeek-R1">DeepSeek-R1 — 🧠 Логика и код (GitHub)</option>
+        <option value="github|Llama-3.3-70B-Instruct">Llama 3.3 70B — 🦙 Универсальная (GitHub)</option>
       </optgroup>
       <optgroup label="Mistral AI">
         <option value="mistral|mistral-large-latest">Mistral Large — 💻 Код и текст (Mistral)</option>
       </optgroup>
       <optgroup label="Google Gemini">
-        <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash — ⚡ Быстрая (Google)</option>
-        <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro — 🏆 Для проектов (Google)</option>
+        <option value="gemini|gemini-3.5-flash-lite">Gemini 3.5 Flash Lite — ⚡ Быстрая (Google)</option>
+        <option value="gemini|gemini-3.8-flash">Gemini 3.8 Flash — 🏆 Для проектов (Google)</option>
       </optgroup>
       <optgroup label="OpenRouter (Бесплатные :free)">
         <option value="openrouter|google/gemma-3-27b-it:free">Gemma 3 27B — 🆓 Бесплатная (OpenRouter)</option>
@@ -216,13 +216,13 @@ var ALL_MODELS = [
   { key: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro — 📝 Текстовая (Yandex)' },
   { key: 'groq|openai/gpt-oss-120b', label: 'GPT-OSS 120B — 💡 Логика и код (Groq)' },
   { key: 'groq|openai/gpt-oss-20b', label: 'GPT-OSS 20B — ⚡ Быстрая (Groq)' },
-  { key: 'groq|qwen-qwq-32b', label: 'Qwen QwQ 32B — 💻 Для кода (Groq)' },
-  { key: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B — 🧠 Универсальная (Groq)' },
+  { key: 'groq|qwen/qwen3.8-27b', label: 'Qwen 3.8 27B — 💻 Для кода (Groq)' },
   { key: 'github|gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)' },
   { key: 'github|DeepSeek-R1', label: 'DeepSeek-R1 — 🧠 Логика и код (GitHub)' },
+  { key: 'github|Llama-3.3-70B-Instruct', label: 'Llama 3.3 70B — 🦙 Универсальная (GitHub)' },
   { key: 'mistral|mistral-large-latest', label: 'Mistral Large — 💻 Код и текст (Mistral)' },
-  { key: 'gemini|gemini-2.5-flash', label: 'Gemini 2.5 Flash — ⚡ Быстрая (Google)' },
-  { key: 'gemini|gemini-2.5-pro', label: 'Gemini 2.5 Pro — 🏆 Для проектов (Google)' },
+  { key: 'gemini|gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite — ⚡ Быстрая (Google)' },
+  { key: 'gemini|gemini-3.8-flash', label: 'Gemini 3.8 Flash — 🏆 Для проектов (Google)' },
   { key: 'openrouter|google/gemma-3-27b-it:free', label: 'Gemma 3 27B — 🆓 Бесплатная (OpenRouter)' },
   { key: 'openrouter|deepseek/deepseek-chat-v3-0324:free', label: 'DeepSeek V3 — 🆓 Для кода (OpenRouter)' }
 ];
@@ -560,7 +560,6 @@ function renderFormattedContent(container, text) {
     }
   });
 }
-
 function renderMessages(preserveScroll) {
   var box = document.getElementById('messagesBox');
   var prevScroll = box.scrollTop;
@@ -640,6 +639,7 @@ function renderMessages(preserveScroll) {
     requestAnimationFrame(function() { box.scrollTop = box.scrollHeight; });
   }
 }
+
 function getProxyUrl() {
   var u = (appData.settings && appData.settings.proxyUrl) ? appData.settings.proxyUrl.trim() : '';
   return u;
@@ -690,7 +690,7 @@ function proxyFetchJson(targetUrl, options, timeoutMs) {
     .then(function(txt) {
       clearTimeout(timer);
       if (String(txt).trim() === 'OK') {
-        throw new Error('Прокси вернул "OK" вместо JSON. Обновите развёртывание Code.gs (Новая версия) или проверьте URL прокси в ⚙️ Ключи.');
+        throw new Error('Прокси вернул "OK" вместо JSON. Создайте отдельный проект AIbox Proxy в Google Apps Script и вставьте его URL в ⚙️ Ключи.');
       }
       var outer;
       try {
@@ -793,7 +793,9 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
 
   if (provider === 'groq') {
     if (!s.groqKey) return Promise.reject(new Error('Не указан Groq API Key в ⚙️ Ключи'));
-    var realModel = (modelId === 'qwen/qwen-2.5-32b') ? 'qwen-qwq-32b' : modelId;
+    var realModel = modelId;
+    if (modelId === 'qwen/qwen-2.5-32b' || modelId === 'qwen-qwq-32b') realModel = 'qwen/qwen3.8-27b';
+    if (modelId === 'llama-3.3-70b-versatile') realModel = 'openai/gpt-oss-120b';
     var groqMsgs = [{ role: 'system', content: sysPrompt }].concat(trimHistoryForGroq(cleanMsgs, 12000));
     return proxyFetchJson(URL_GROQ, {
       method: 'POST',
@@ -869,6 +871,10 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
 
   if (provider === 'gemini') {
     if (!s.geminiKey) return Promise.reject(new Error('Не указан Google Gemini API Key в ⚙️ Ключи'));
+    var gemModel = modelId;
+    if (modelId === 'gemini-2.5-flash') gemModel = 'gemini-3.5-flash-lite';
+    if (modelId === 'gemini-2.5-pro') gemModel = 'gemini-3.8-flash';
+    var gemUrl = makeEndpoint(['generativelanguage', 'googleapis', 'com'], '/v1beta/models/' + gemModel + ':generateContent?key=' + encodeURIComponent(s.geminiKey || ''));
     var gemContents = cleanMsgs.map(function(m) {
       return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] };
     });
@@ -879,7 +885,7 @@ function callAIProvider(provider, modelId, historyMsgs, webContext) {
     };
     if (appData.webSearch) gemBody.tools = [{ googleSearch: {} }];
 
-    return proxyFetchJson(URL_GEMINI, {
+    return proxyFetchJson(gemUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(gemBody)
