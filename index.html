@@ -6,424 +6,339 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f172a">
-<title>AIbox — Мульти-ИИ центр</title>
+<title>AIbox — Мульти-ИИ агрегатор</title>
+<link rel="preconnect" href="https://google.com">
 <style>
-:root { --bg:#0f172a; --panel:#1e293b; --card:#ffffff; --p:#6d28d9; --p2:#4f46e5; --t:#0f172a; --m:#64748b; --b:#e2e8f0; --s:#10b981; --d:#ef4444; }
-* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body { margin: 0; background: #f1f5f9; color: var(--t); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-header { background: var(--bg); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
-.brand span { background: linear-gradient(135deg, #8b5cf6, #3b82f6); padding: 3px 8px; border-radius: 7px; font-size: 12px; }
-.hdr-controls { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; max-width: 720px; }
-select.model-sel { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 340px; width: 100%; cursor: pointer; }
-.web-toggle { display: inline-flex; align-items: center; gap: 5px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; user-select: none; }
-.web-toggle input { accent-color: #10b981; margin: 0; width: 15px; height: 15px; cursor: pointer; }
-.icon-btn { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.icon-btn:hover { background: #334155; }
-.main-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
-.sidebar { width: 250px; background: #fff; border-right: 1px solid var(--b); display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.25s; z-index: 25; }
-.sidebar-top { padding: 10px; border-bottom: 1px solid var(--b); display: flex; gap: 6px; }
-.btn-new { flex: 1; background: var(--p); color: #fff; border: none; border-radius: 9px; padding: 9px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
-.chat-list { flex: 1; overflow-y: auto; padding: 8px; }
-.chat-item { padding: 10px 11px; border-radius: 10px; margin-bottom: 5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; border: 1px solid transparent; }
-.chat-item:hover { background: #f8fafc; }
-.chat-item.active { background: #ede9fe; border-color: #c4b5fd; color: var(--p); font-weight: 700; }
-.chat-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-.del-chat { background: none; border: none; color: var(--m); cursor: pointer; font-size: 13px; padding: 2px 5px; border-radius: 5px; }
-.del-chat:hover { color: var(--d); background: #fee2e2; }
-.sidebar-foot { padding: 10px; border-top: 1px solid var(--b); display: flex; gap: 6px; }
-.foot-btn { flex: 1; background: #f1f5f9; color: var(--t); border: 1px solid var(--b); border-radius: 8px; padding: 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
-.chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; }
-.messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
-.msg { max-width: 100%; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
-.msg.user { align-items: flex-end; }
-.msg.ai { align-items: flex-start; }
-.bubble { padding: 12px 15px; border-radius: 14px; font-size: 14px; line-height: 1.55; max-width: 100%; word-wrap: break-word; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-.msg.user .bubble { background: var(--p); color: #fff; border-bottom-right-radius: 4px; max-width: 86%; }
-.msg.ai .bubble { background: #fff; color: var(--t); border: 1px solid var(--b); border-bottom-left-radius: 4px; width: 100%; }
-.msg-meta { font-size: 11px; color: var(--m); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-.resp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--b); }
-.resp-tab { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-.resp-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
-.resp-tab.err { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
-.resp-tab.err.active { background: var(--d); color: #fff; }
-.resp-tab.pending { opacity: 0.75; border-style: dashed; }
-.file-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); padding: 4px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 6px; }
-.code-card { margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #0f172a; color: #e2e8f0; }
-.code-head { background: #1e293b; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #334155; flex-wrap: wrap; }
-.code-fname { font-family: monospace; font-size: 12px; font-weight: 700; color: #38bdf8; }
-.code-actions { display: flex; gap: 6px; }
-.btn-dl { background: var(--s); color: #fff; border: none; border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
-.btn-cp { background: #334155; color: #fff; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-pre.code-body { margin: 0; padding: 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; max-height: 360px; overflow: auto; white-space: pre; line-height: 1.45; }
-.composer { background: #fff; border-top: 1px solid var(--b); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; }
-.composer-inner { max-width: 100%; margin: 0 auto; }
-.attach-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-.attach-chip { background: #ede9fe; color: var(--p); border: 1px solid #c4b5fd; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-.attach-chip button { background: none; border: none; color: var(--d); font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }
-.input-row { display: flex; gap: 8px; align-items: flex-end; }
-textarea#promptInput { flex: 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 11px 13px; font-size: 15px; resize: none; min-height: 46px; max-height: 160px; outline: none; line-height: 1.4; }
-textarea#promptInput:focus { border-color: var(--p); }
-.btn-attach { background: #f1f5f9; color: var(--t); border: 1px solid #cbd5e1; border-radius: 12px; height: 46px; padding: 0 13px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
-.btn-send { background: var(--p); color: #fff; border: none; border-radius: 12px; height: 46px; padding: 0 16px; font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0; }
-.btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
-.modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; }
-.modal-box label { display: block; font-size: 12px; font-weight: 700; color: var(--t); margin-top: 11px; }
-.modal-box input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; margin-top: 4px; }
-.multi-check-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--b); }
-.multi-check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-.multi-check-item input { width: 16px; height: 16px; margin: 0; accent-color: var(--p); }
-.hint { font-size: 11px; color: var(--m); margin-top: 3px; display: block; line-height: 1.35; }
-.hidden { display: none !important; }
-.mob-menu-btn { display: none; }
-@media (max-width: 720px) {
-  .mob-menu-btn { display: inline-block; }
-  .sidebar { position: fixed; top: 52px; bottom: 0; left: 0; transform: translateX(-100%); box-shadow: 4px 0 20px rgba(0,0,0,0.15); }
-  .sidebar.open { transform: translateX(0); }
-}
-html, body { height: 100vh; height: 100dvh; touch-action: manipulation; }
+:root { --p:#6d28d9; --p-hover:#5b21b6; --bg:#f1f5f9; --panel:#ffffff; --t:#0f172a; --m:#64748b; --b:#e2e8f0; }
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.5) transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--t); height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; touch-action: manipulation; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
-.btn-retry { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.7); }
+header { background: #0f172a; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.15); flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; }
+.brand-badge { background: linear-gradient(135deg, #8b5cf6, #ec4899); padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: 800; }
+.hdr-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.icon-btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.icon-btn:hover { background: rgba(255,255,255,0.22); }
+.mob-menu-btn { display: none; }
+select { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 270px; cursor: pointer; }
+.web-toggle { display: inline-flex; align-items: center; gap: 5px; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.4); color: #a7f3d0; padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; }
+.web-toggle input { margin: 0; accent-color: #10b981; width: 15px; height: 15px; cursor: pointer; }
+.main-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
+.sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--b); display: flex; flex-direction: column; flex-shrink: 0; z-index: 15; }
+.sidebar-head { padding: 12px; border-bottom: 1px solid var(--b); }
+.btn-new { width: 100%; background: var(--p); color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn-new:hover { background: var(--p-hover); }
+.chat-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.chat-item { padding: 9px 10px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--t); }
+.chat-item:hover { background: #f1f5f9; }
+.chat-item.active { background: #ede9fe; color: var(--p); font-weight: 700; }
+.chat-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.del-chat { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 13px; padding: 2px 5px; border-radius: 4px; }
+.del-chat:hover { color: #ef4444; background: #fee2e2; }
+.sidebar-foot { padding: 10px; border-top: 1px solid var(--b); display: flex; gap: 6px; }
+.sidebar-foot button { flex: 1; background: #f8fafc; border: 1px solid var(--b); border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--t); }
+.sidebar-foot button:hover { background: #e2e8f0; }
+.chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.msg { display: flex; flex-direction: column; max-width: 92%; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.ai { align-self: flex-start; width: 100%; max-width: 100%; }
+.msg-meta { font-size: 11px; color: var(--m); margin-bottom: 4px; }
+.bubble { padding: 12px 15px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; word-wrap: break-word; }
+.msg.user .bubble { background: var(--p); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.ai .bubble { background: var(--panel); color: var(--t); border: 1px solid var(--b); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.resp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--b); }
+.resp-tab { background: #f1f5f9; border: 1px solid var(--b); color: var(--t); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.resp-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
+.resp-tab.err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.resp-tab.err.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+.resp-body { white-space: pre-wrap; }
+.btn-retry { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 10px; display: inline-flex; align-items: center; gap: 5px; }
 .btn-retry:hover { background: #fecaca; }
-* { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.5) transparent; }
+.file-pill { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 6px; margin-right: 4px; }
+.code-card { background: #0f172a; color: #e2e8f0; border-radius: 10px; margin: 10px 0; overflow: hidden; border: 1px solid #334155; }
+.code-head { background: #1e293b; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; gap: 8px; flex-wrap: wrap; }
+.code-btns { display: flex; gap: 6px; }
+.code-btns button { background: #334155; color: #fff; border: none; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.code-btns button:hover { background: var(--p); }
+pre.code-body { margin: 0; padding: 12px; overflow-x: auto; max-height: 360px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.45; white-space: pre; }
+.composer { background: var(--panel); border-top: 1px solid var(--b); padding: 10px 14px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; }
+.attach-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.attach-chip { background: #ede9fe; color: var(--p); padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.attach-chip button { background: none; border: none; color: var(--p); font-weight: 700; cursor: pointer; padding: 0; font-size: 14px; }
+.input-row { display: flex; gap: 8px; align-items: flex-end; }
+.btn-attach { background: #f1f5f9; border: 1px solid var(--b); border-radius: 10px; width: 44px; height: 44px; font-size: 18px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.btn-attach:hover { background: #e2e8f0; }
+textarea#promptInput { flex: 1; border: 1px solid var(--b); border-radius: 10px; padding: 11px 12px; font-size: 15px; min-height: 44px; max-height: 150px; resize: vertical; outline: none; line-height: 1.4; }
+textarea#promptInput:focus { border-color: var(--p); }
+.btn-send { background: var(--p); color: #fff; border: none; border-radius: 10px; padding: 0 18px; height: 44px; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+.btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
+.modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.modal-box { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.modal-box h3 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+.field-lbl { display: block; font-size: 12.5px; font-weight: 700; color: var(--t); margin-top: 10px; margin-bottom: 4px; }
+.modal-box input[type="text"], .modal-box input[type="password"] { width: 100%; padding: 9px 11px; border: 1px solid var(--b); border-radius: 8px; font-size: 14px; }
+.multi-list { border: 1px solid var(--b); border-radius: 9px; padding: 8px; max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.multi-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.multi-opt input { width: 16px; height: 16px; accent-color: var(--p); }
+.hidden { display: none !important; }
+@media (max-width: 720px) {
+  .mob-menu-btn { display: inline-flex; }
+  .sidebar { position: fixed; top: 54px; bottom: 0; left: -260px; transition: left 0.2s; box-shadow: 4px 0 16px rgba(0,0,0,0.15); }
+  .sidebar.open { left: 0; }
+}
 @media (max-width: 480px) {
-  header { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
-  header select { max-width: 170px; font-size: 13px; padding: 6px 8px; }
-  header label { font-size: 12px; }
+  header { padding: 8px 10px; gap: 6px; }
+  select { max-width: 165px; font-size: 12px; padding: 6px 7px; }
+  .web-toggle { padding: 5px 7px; font-size: 11.5px; }
 }
 </style>
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:center;gap:8px;">
-    <button class="icon-btn mob-menu-btn" onclick="toggleSidebar()">☰</button>
-    <div class="brand"><span>AI</span> AIbox</div>
+  <div class="brand">
+    <button type="button" class="icon-btn mob-menu-btn" onclick="toggleSidebar()" aria-label="Меню чатов">☰</button>
+    <span>AIbox</span>
+    <span class="brand-badge">PRO</span>
   </div>
   <div class="hdr-controls">
-    <label class="web-toggle" title="Подтягивать актуальные данные из интернета и текущую дату">
-      <input type="checkbox" id="webSearchChk" checked onchange="saveWebSearchPref()">
+    <label class="web-toggle" title="Подтягивать актуальную дату и свежие данные из поиска">
+      <input type="checkbox" id="webSearchChk" onchange="saveWebSearchPref()">
       <span>🌐 Веб-поиск</span>
     </label>
-    <select id="modelSelect" class="model-sel" onchange="saveSelectedModel()">
-      <optgroup label="🚀 Мульти-режим (ответы во вкладках)">
-        <option value="multi|all">🚀 Все выбранные модели (во вкладках)</option>
+    <select id="modelSelect" onchange="saveSelectedModel()" aria-label="Выбор модели">
+      <option value="multi|all">🚀 Все выбранные модели (во вкладках)</option>
+      <optgroup label="Яндекс Облако (Yandex)">
+        <option value="yandex|aliceai-llm/latest">Алиса AI LLM — 📝 Рус. текст (Yandex)</option>
+        <option value="yandex|yandexgpt/latest">YandexGPT Pro — 📝 Текстовая (Yandex)</option>
       </optgroup>
-      <optgroup label="🟣 Яндекс Алиса / YandexGPT">
-        <option value="yandex|aliceai-llm/latest">Алиса AI LLM — 📝 Текстовая (лучший русский)</option>
-        <option value="yandex|yandexgpt/latest">YandexGPT Pro — 📝 Деловые тексты и сводки</option>
+      <optgroup label="Groq (Сверхбыстрые)">
+        <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 💡 Логика и код (Groq)</option>
+        <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Быстрая (Groq)</option>
+        <option value="groq|qwen/qwen-2.5-32b">Qwen 2.5 32B — 💻 Для кода (Groq)</option>
+        <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B — 🧠 Универсальная (Groq)</option>
       </optgroup>
-      <optgroup label="⚡ Groq (Актуальные модели)">
-        <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 🏆 Мощная для логики и кода</option>
-        <option value="groq|qwen/qwen3.8-27b">Qwen 3.8 27B — 💻 Для программирования и текстов</option>
-        <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Сверхбыстрая текстовая</option>
+      <optgroup label="GitHub Models (GPT-4o / DeepSeek)">
+        <option value="github|gpt-4o">GPT-4o — 🏆 Самая продвинутая (GitHub)</option>
+        <option value="github|DeepSeek-R1">DeepSeek-R1 — 🧠 Логика и код (GitHub)</option>
       </optgroup>
-      <optgroup label="🔵 Google Gemini (Актуальные модели)">
-        <option value="gemini|gemini-3.5-flash-lite">Gemini 3.5 Flash Lite — ⚡ Быстрая для больших файлов</option>
-        <option value="gemini|gemini-3.8-flash">Gemini 3.8 Flash — 🏆 Продвинутая для проектов</option>
+      <optgroup label="Mistral AI">
+        <option value="mistral|mistral-large-latest">Mistral Large — 💻 Код и текст (Mistral)</option>
       </optgroup>
-      <optgroup label="🟢 GitHub Models">
-        <option value="github|openai/gpt-4o">GPT-4o — 🏆 Самая продвинутая универсальная</option>
-        <option value="github|deepseek/DeepSeek-R1">DeepSeek R1 — 🏆 Логика и сложный код</option>
+      <optgroup label="Google Gemini">
+        <option value="gemini|gemini-2.5-flash">Gemini 2.5 Flash — ⚡ Быстрая (Google)</option>
+        <option value="gemini|gemini-2.5-pro">Gemini 2.5 Pro — 🏆 Для проектов (Google)</option>
       </optgroup>
-      <optgroup label="🔥 Mistral AI">
-        <option value="mistral|mistral-small-latest">Mistral Small — 📝 Быстрая текстовая</option>
-        <option value="mistral|open-mistral-nemo">Mistral Nemo — 💻 Универсальная (код и текст)</option>
-      </optgroup>
-      <optgroup label="🟠 OpenRouter">
-        <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 Free — 💻 Сильная для кода и текстов</option>
+      <optgroup label="OpenRouter (Бесплатные :free)">
+        <option value="openrouter|google/gemma-3-27b-it:free">Gemma 3 27B — 🆓 Бесплатная (OpenRouter)</option>
+        <option value="openrouter|deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 — 🆓 Для кода (OpenRouter)</option>
       </optgroup>
     </select>
-    <button class="icon-btn" onclick="openSettings()">⚙️ Ключи</button>
+    <button type="button" class="icon-btn" onclick="openSettings()" aria-label="Настройки ключей">⚙️ Ключи</button>
   </div>
 </header>
 
 <div class="main-layout">
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-top">
-      <button class="btn-new" onclick="createNewChat()">+ Новый чат</button>
+    <div class="sidebar-head">
+      <button type="button" class="btn-new" onclick="createNewChat()">+ Новый чат</button>
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="sidebar-foot">
-      <button class="foot-btn" onclick="exportAllHistory()">💾 Экспорт</button>
-      <button class="foot-btn" onclick="document.getElementById('importFile').click()">📂 Импорт</button>
-      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importAllHistory(this)">
+      <button type="button" onclick="exportAllHistory()">💾 Экспорт</button>
+      <button type="button" onclick="document.getElementById('importFileInp').click()">📂 Импорт</button>
+      <input type="file" id="importFileInp" accept=".json" class="hidden" onchange="importAllHistory(this)">
     </div>
   </aside>
 
-  <main class="chat-area" onclick="closeSidebarMobile()">
+  <main class="chat-area">
     <div class="messages" id="messagesBox"></div>
-
     <div class="composer">
-      <div class="composer-inner">
-        <div class="attach-bar" id="attachBar"></div>
-        <div class="input-row">
-          <button class="btn-attach" title="Прикрепить файл (html, js, gs, txt, csv, json)" onclick="document.getElementById('fileInput').click()">📎</button>
-          <input type="file" id="fileInput" multiple class="hidden" onchange="handleAttachFiles(this)">
-          <textarea id="promptInput" rows="1" placeholder="Напишите задачу или прикрепите файл..." onkeydown="handleKey(event)" oninput="autoGrow(this)"></textarea>
-          <button class="btn-send" id="sendBtn" onclick="sendMessage()">Отправить</button>
-        </div>
+      <div class="attach-bar" id="attachBar"></div>
+      <div class="input-row">
+        <button type="button" class="btn-attach" title="Прикрепить текстовые файлы или код" onclick="document.getElementById('fileInp').click()">📎</button>
+        <input type="file" id="fileInp" multiple accept=".txt,.html,.js,.gs,.css,.json,.md,.csv,.py,.xml,.sql,.ts" class="hidden" onchange="handleFilesSelect(this)">
+        <textarea id="promptInput" rows="1" placeholder="Напишите задачу или прикрепите файл..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button type="button" class="btn-send" id="sendBtn" onclick="sendMessage()">Отправить</button>
       </div>
     </div>
   </main>
 </div>
 
-<div id="pinLockModal" class="modal-bg hidden">
-  <div class="modal-box" style="max-width:340px;text-align:center;">
-    <h3 style="margin-top:0;">🔒 Вход в AIbox</h3>
-    <p style="font-size:13px;color:var(--m);">Введите ваш PIN-код для доступа к чатам и ключам</p>
-    <input type="password" id="unlockPinInput" placeholder="PIN-код" maxlength="8" style="text-align:center;font-size:18px;letter-spacing:4px;" onkeydown="if(event.key==='Enter')checkUnlockPin()">
-    <button onclick="checkUnlockPin()" style="margin-top:12px;width:100%;background:var(--p);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;">Разблокировать</button>
-  </div>
-</div>
-
-<div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this)closeSettings()">
+<div class="modal-bg hidden" id="settingsModal" onclick="if(event.target===this)closeSettings()">
   <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="margin:0;">⚙️ Ключи и шпаргалка AIbox</h3>
-      <button class="foot-btn" style="flex:0;padding:5px 10px;" onclick="closeSettings()">✕</button>
+    <h3>
+      <span>⚙️ Настройки API и мульти-режима</span>
+      <button type="button" class="icon-btn" style="color:#0f172a;border-color:#cbd5e1;" onclick="closeSettings()">✕</button>
+    </h3>
+    <label class="field-lbl">URL Google Apps Script Proxy (для обхода CORS)</label>
+    <input type="text" id="setProxyUrl" placeholder="https://google.com">
+
+    <label class="field-lbl">Яндекс Облако — API-ключ (Api-Key)</label>
+    <input type="password" id="setYandexKey" placeholder="AQVN...">
+    <label class="field-lbl">Яндекс Облако — Folder ID (идентификатор каталога)</label>
+    <input type="text" id="setYandexFolder" placeholder="b1g...">
+
+    <label class="field-lbl">Groq API Key</label>
+    <input type="password" id="setGroqKey" placeholder="gsk_...">
+
+    <label class="field-lbl">GitHub Models Token (PAT)</label>
+    <input type="password" id="setGithubKey" placeholder="ghp_... или github_pat_...">
+
+    <label class="field-lbl">Mistral AI API Key</label>
+    <input type="password" id="setMistralKey" placeholder="...">
+
+    <label class="field-lbl">Google Gemini API Key</label>
+    <input type="password" id="setGeminiKey" placeholder="AIza...">
+
+    <label class="field-lbl">OpenRouter API Key</label>
+    <input type="password" id="setOpenrouterKey" placeholder="sk-or-...">
+
+    <label class="field-lbl">Модели для одновременного запроса (Мульти-режим)</label>
+    <div class="multi-list" id="multiModelsBox"></div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" class="btn-new" style="flex:2;" onclick="saveSettings()">Сохранить настройки</button>
+      <button type="button" class="icon-btn" style="flex:1;justify-content:center;color:#0f172a;border-color:#cbd5e1;" onclick="closeSettings()">Отмена</button>
     </div>
-    <span class="hint">Все модели здесь — текстовые. Ключи хранятся только в памяти вашего браузера.</span>
-
-    <label>🌐 URL личного ретранслятора Google Apps Script</label>
-    <input type="text" id="proxyUrlInput" placeholder="https://google.com">
-    <span class="hint">Через него автоматически идут запросы ко всем моделям и веб-поиск без VPN.</span>
-
-    <label>⚡ Groq API Key (GPT-OSS 120B, Qwen 3.8 27B, GPT-OSS 20B)</label>
-    <input type="password" id="keyGroq" placeholder="gsk_...">
-
-    <label>🔥 Mistral AI API Key (Mistral Small, Mistral Nemo)</label>
-    <input type="password" id="keyMistral" placeholder="...">
-
-    <label>🟢 GitHub Token (GPT-4o, DeepSeek R1)</label>
-    <input type="password" id="keyGithub" placeholder="github_pat_...">
-
-    <label>🔵 Google Gemini API Key (Gemini 3.5 Flash Lite / 3.8 Flash)</label>
-    <input type="password" id="keyGemini" placeholder="AIzaSy...">
-
-    <label>🟠 OpenRouter API Key (DeepSeek V3 Free)</label>
-    <input type="password" id="keyOpenrouter" placeholder="sk-or-v1-...">
-
-    <label>🟣 Яндекс Алиса / YandexGPT API Key + Folder ID</label>
-    <input type="password" id="keyYandex" placeholder="AQVN...">
-    <input type="text" id="yandexFolder" placeholder="b1g...">
-
-    <label>🚀 Какие модели опрашивать в режиме «Все выбранные модели»:</label>
-    <div id="multiModelsCheckList" class="multi-check-list"></div>
-
-    <label>🔒 PIN-код защиты приложения (необязательно)</label>
-    <input type="text" id="appPinInput" placeholder="Например: 1234" maxlength="8">
-
-    <button onclick="saveSettings()" style="margin-top:14px;width:100%;background:var(--s);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">Сохранить настройки</button>
   </div>
 </div>
 <script>
-var STORAGE_KEY = 'aibox_data_v4';
-var DEFAULT_PROXY = 'https://google.com';
+var STORAGE_KEY = 'aibox_data_v3';
+var DEFAULT_PROXY_URL = 'https://' + '://google.com';
 
-var ALL_MODELS_CATALOG = [
-  { val: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM — 📝 Рус. текст (Yandex)', provider: 'yandex' },
-  { val: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro — 📝 Текстовая (Yandex)', provider: 'yandex' },
-  { val: 'groq|openai/gpt-oss-120b', label: 'GPT-OSS 120B — 🏆 Логика и код (Groq)', provider: 'groq' },
-  { val: 'groq|qwen/qwen3.8-27b', label: 'Qwen 3.8 27B — 💻 Для кода (Groq)', provider: 'groq' },
-  { val: 'groq|openai/gpt-oss-20b', label: 'GPT-OSS 20B — ⚡ Быстрая (Groq)', provider: 'groq' },
-  { val: 'gemini|gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite — ⚡ Быстрая (Google)', provider: 'gemini' },
-  { val: 'gemini|gemini-3.8-flash', label: 'Gemini 3.8 Flash — 🏆 Для проектов (Google)', provider: 'gemini' },
-  { val: 'github|openai/gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)', provider: 'github' },
-  { val: 'github|deepseek/DeepSeek-R1', label: 'DeepSeek R1 — 🏆 Логика и код (GitHub)', provider: 'github' },
-  { val: 'mistral|mistral-small-latest', label: 'Mistral Small — 📝 Текстовая (Mistral)', provider: 'mistral' },
-  { val: 'mistral|open-mistral-nemo', label: 'Mistral Nemo — 💻 Код и текст (Mistral)', provider: 'mistral' }
+var ALL_MODELS = [
+  { key: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM — 📝 Рус. текст (Yandex)' },
+  { key: 'yandex|yandexgpt/latest', label: 'YandexGPT Pro — 📝 Текстовая (Yandex)' },
+  { key: 'groq|openai/gpt-oss-120b', label: 'GPT-OSS 120B — 💡 Логика и код (Groq)' },
+  { key: 'groq|openai/gpt-oss-20b', label: 'GPT-OSS 20B — ⚡ Быстрая (Groq)' },
+  { key: 'groq|qwen/qwen-2.5-32b', label: 'Qwen 2.5 32B — 💻 Для кода (Groq)' },
+  { key: 'groq|llama-3.3-70b-versatile', label: 'Llama 3.3 70B — 🧠 Универсальная (Groq)' },
+  { key: 'github|gpt-4o', label: 'GPT-4o — 🏆 Самая продвинутая (GitHub)' },
+  { key: 'github|DeepSeek-R1', label: 'DeepSeek-R1 — 🧠 Логика и код (GitHub)' },
+  { key: 'mistral|mistral-large-latest', label: 'Mistral Large — 💻 Код и текст (Mistral)' },
+  { key: 'gemini|gemini-2.5-flash', label: 'Gemini 2.5 Flash — ⚡ Быстрая (Google)' },
+  { key: 'gemini|gemini-2.5-pro', label: 'Gemini 2.5 Pro — 🏆 Для проектов (Google)' },
+  { key: 'openrouter|google/gemma-3-27b-it:free', label: 'Gemma 3 27B — 🆓 Бесплатная (OpenRouter)' },
+  { key: 'openrouter|deepseek/deepseek-chat-v3-0324:free', label: 'DeepSeek V3 — 🆓 Для кода (OpenRouter)' }
 ];
 
 var appData = {
-  proxyUrl: DEFAULT_PROXY,
-  webSearch: true,
-  keys: { groq: '', mistral: '', yandex: '', github: '', gemini: '', openrouter: '' },
-  yandexFolder: '',
-  pin: '',
+  chats: [],
+  currentChatId: null,
   selectedModel: 'multi|all',
-  multiSelected: ['yandex|aliceai-llm/latest', 'groq|openai/gpt-oss-120b', 'groq|qwen/qwen3.8-27b', 'gemini|gemini-3.5-flash-lite', 'github|openai/gpt-4o'],
-  activeChatId: null,
-  chats: []
-};
-var attachedFiles = [];
-var isGenerating = false;
-
-var SYSTEM_PROMPT = [
-  'Ты — профессиональный ИИ-ассистент и старший разработчик в рабочем центре AIbox.',
-  'Отвечай на русском языке чётко, по делу и без воды.',
-  'ВАЖНОЕ ПРАВИЛО ПО ФАЙЛАМ: Когда пользователь просит создать, изменить или выдать файл (например: index.html, Code.gs, script.js, styles.css, data.json, table.csv, text.txt и т.д.), ВСЕГДА выдавай файл ЦЕЛИКОМ от первой до последней строки, никогда не сокращай код комментариями вроде "// остальной код без изменений".',
-  'Оформляй каждый итоговый файл в виде отдельного блока кода с указанием точного имени файла в первой строке после тройных обратных кавычек, строго в формате:',
-  '```html:index.html',
-  '...полный код файла...',
-  '```',
-  'Примеры заголовков блоков: ```javascript:Code.gs , ```html:index.html , ```csv:report.csv , ```text:notes.txt'
-].join('\n');
-
-window.onload = function() {
-  loadData();
-  if (appData.pin) {
-    document.getElementById('pinLockModal').classList.remove('hidden');
-  } else {
-    bootUI();
+  webSearch: false,
+  settings: {
+    proxyUrl: '',
+    yandexKey: '',
+    yandexFolder: '',
+    groqKey: '',
+    githubKey: '',
+    mistralKey: '',
+    geminiKey: '',
+    openrouterKey: '',
+    multiModels: ['yandex|aliceai-llm/latest', 'groq|openai/gpt-oss-120b', 'github|gpt-4o']
   }
 };
 
-function loadData() {
-  try {
-    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aibox_data_v3') || localStorage.getItem('aibox_data_v2') || 'null');
-    if (raw) {
-      var savedProxy = (raw.proxyUrl || '').trim();
-      appData.proxyUrl = (!savedProxy || savedProxy.indexOf('workers.dev') !== -1) ? DEFAULT_PROXY : savedProxy;
-      appData.webSearch = raw.webSearch !== undefined ? Boolean(raw.webSearch) : true;
-      appData.keys = Object.assign(appData.keys, raw.keys || {});
-      appData.yandexFolder = raw.yandexFolder || '';
-      appData.pin = raw.pin || '';
-      appData.selectedModel = raw.selectedModel || 'multi|all';
-      if (Array.isArray(raw.multiSelected) && raw.multiSelected.length) appData.multiSelected = raw.multiSelected;
-      appData.activeChatId = raw.activeChatId || null;
-      appData.chats = raw.chats || [];
-    }
-  } catch (e) {}
-  if (!appData.chats.length) createNewChat(true);
+var pendingFiles = [];
+var isSending = false;
+
+function el(tag, cls, txt) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
 }
 
 function saveData() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-  } catch (e) {
-    alert('Внимание: память браузера переполнена. Сделайте экспорт истории и удалите старые чаты.');
+  } catch (e) {}
+}
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        appData.chats = Array.isArray(parsed.chats) ? parsed.chats : [];
+        appData.currentChatId = parsed.currentChatId || null;
+        appData.selectedModel = parsed.selectedModel || 'multi|all';
+        appData.webSearch = !!parsed.webSearch;
+        if (parsed.settings) {
+          for (var k in parsed.settings) {
+            appData.settings[k] = parsed.settings[k];
+          }
+        }
+      }
+    }
+  } catch (e) {}
+  if (!appData.chats.length) {
+    var id = 'chat_' + Date.now();
+    appData.chats.push({ id: id, title: 'Новый диалог', messages: [] });
+    appData.currentChatId = id;
+  } else if (!appData.chats.some(function(c) { return c.id === appData.currentChatId; })) {
+    appData.currentChatId = appData.chats[0].id;
   }
 }
 
-function checkUnlockPin() {
-  var val = document.getElementById('unlockPinInput').value.trim();
-  if (val === appData.pin) {
-    document.getElementById('pinLockModal').classList.add('hidden');
-    bootUI();
-  } else {
-    alert('Неверный PIN-код');
-  }
-}
-
-function bootUI() {
+window.onload = function() {
+  loadData();
   var sel = document.getElementById('modelSelect');
   if (sel) sel.value = appData.selectedModel;
-  var ws = document.getElementById('webSearchChk');
-  if (ws) ws.checked = appData.webSearch;
+  var chk = document.getElementById('webSearchChk');
+  if (chk) chk.checked = appData.webSearch;
   renderChatList();
   renderMessages(false);
-  var hasAnyKey = appData.keys.groq || appData.keys.mistral || appData.keys.yandex || appData.keys.github || appData.keys.gemini || appData.keys.openrouter;
-  if (!hasAnyKey) setTimeout(openSettings, 400);
+};
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeSettings();
+});
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
 }
 
-function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-function closeSidebarMobile() { document.getElementById('sidebar').classList.remove('open'); }
-function saveSelectedModel() { appData.selectedModel = document.getElementById('modelSelect').value; saveData(); }
-function saveWebSearchPref() { appData.webSearch = document.getElementById('webSearchChk').checked; saveData(); }
-
-function openSettings() {
-  var curProxy = (appData.proxyUrl || '').trim();
-  document.getElementById('proxyUrlInput').value = (!curProxy || curProxy.indexOf('workers.dev') !== -1) ? DEFAULT_PROXY : curProxy;
-  document.getElementById('keyGroq').value = appData.keys.groq || '';
-  document.getElementById('keyMistral').value = appData.keys.mistral || '';
-  document.getElementById('keyYandex').value = appData.keys.yandex || '';
-  document.getElementById('yandexFolder').value = appData.yandexFolder || '';
-  document.getElementById('keyGithub').value = appData.keys.github || '';
-  document.getElementById('keyGemini').value = appData.keys.gemini || '';
-  document.getElementById('keyOpenrouter').value = appData.keys.openrouter || '';
-  document.getElementById('appPinInput').value = appData.pin || '';
-
-  var box = document.getElementById('multiModelsCheckList');
-  box.innerHTML = '';
-  ALL_MODELS_CATALOG.forEach(function(m) {
-    var lbl = document.createElement('label');
-    lbl.className = 'multi-check-item';
-    var chk = document.createElement('input');
-    chk.type = 'checkbox';
-    chk.value = m.val;
-    chk.checked = appData.multiSelected.indexOf(m.val) !== -1;
-    lbl.appendChild(chk);
-    lbl.appendChild(document.createTextNode(m.label));
-    box.appendChild(lbl);
-  });
-
-  document.getElementById('settingsModal').classList.remove('hidden');
-}
-
-function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
-
-function saveSettings() {
-  var pInp = document.getElementById('proxyUrlInput').value.trim();
-  appData.proxyUrl = (!pInp || pInp.indexOf('workers.dev') !== -1) ? DEFAULT_PROXY : pInp;
-  appData.keys.groq = document.getElementById('keyGroq').value.trim();
-  appData.keys.mistral = document.getElementById('keyMistral').value.trim();
-  appData.keys.yandex = document.getElementById('keyYandex').value.trim();
-  appData.yandexFolder = document.getElementById('yandexFolder').value.trim();
-  appData.keys.github = document.getElementById('keyGithub').value.trim();
-  appData.keys.gemini = document.getElementById('keyGemini').value.trim();
-  appData.keys.openrouter = document.getElementById('keyOpenrouter').value.trim();
-  appData.pin = document.getElementById('appPinInput').value.trim();
-
-  var picked = [];
-  document.querySelectorAll('#multiModelsCheckList input[type="checkbox"]:checked').forEach(function(c) {
-    picked.push(c.value);
-  });
-  if (picked.length) appData.multiSelected = picked;
-
+function saveSelectedModel() {
+  appData.selectedModel = document.getElementById('modelSelect').value;
   saveData();
-  closeSettings();
-  showToast('Настройки сохранены');
-}
-function showToast(txt) {
-  var old = document.getElementById('aiboxToast');
-  if (old) old.remove();
-  var t = document.createElement('div');
-  t.id = 'aiboxToast';
-  t.textContent = txt;
-  t.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.25);pointer-events:none;';
-  document.body.appendChild(t);
-  setTimeout(function() { if (t.parentNode) t.remove(); }, 2400);
 }
 
-function getActiveChat() {
-  var c = appData.chats.find(function(x) { return x.id === appData.activeChatId; });
-  if (!c && appData.chats.length) {
-    c = appData.chats.at(0);
-    appData.activeChatId = c.id;
-  }
-  return c;
+function saveWebSearchPref() {
+  appData.webSearch = document.getElementById('webSearchChk').checked;
+  saveData();
 }
 
-function createNewChat(skipRender) {
+function getCurrentChat() {
+  return appData.chats.find(function(c) { return c.id === appData.currentChatId; }) || appData.chats[0];
+}
+
+function createNewChat() {
   var id = 'chat_' + Date.now();
   appData.chats.unshift({ id: id, title: 'Новый диалог', messages: [] });
-  appData.activeChatId = id;
-  saveData();
-  if (!skipRender) {
-    renderChatList();
-    renderMessages(false);
-    closeSidebarMobile();
-  }
-}
-
-function selectChat(id) {
-  appData.activeChatId = id;
+  appData.currentChatId = id;
   saveData();
   renderChatList();
   renderMessages(false);
-  closeSidebarMobile();
+  document.getElementById('sidebar').classList.remove('open');
 }
 
 function deleteChat(id, e) {
   if (e) e.stopPropagation();
-  if (!confirm('Удалить этот диалог из истории?')) return;
-  appData.chats = appData.chats.filter(function(x) { return x.id !== id; });
-  if (!appData.chats.length) createNewChat(true);
-  else if (appData.activeChatId === id) appData.activeChatId = appData.chats.at(0).id;
+  appData.chats = appData.chats.filter(function(c) { return c.id !== id; });
+  if (!appData.chats.length) {
+    createNewChat();
+    return;
+  }
+  if (appData.currentChatId === id) {
+    appData.currentChatId = appData.chats[0].id;
+  }
   saveData();
   renderChatList();
   renderMessages(false);
@@ -433,35 +348,117 @@ function renderChatList() {
   var box = document.getElementById('chatList');
   box.innerHTML = '';
   appData.chats.forEach(function(c) {
-    var item = document.createElement('div');
-    item.className = 'chat-item' + (c.id === appData.activeChatId ? ' active' : '');
-    item.onclick = function() { selectChat(c.id); };
-
-    var tit = document.createElement('span');
-    tit.className = 'chat-title';
-    tit.textContent = c.title || 'Новый диалог';
-
-    var del = document.createElement('button');
-    del.className = 'del-chat';
-    del.textContent = '✕';
+    var item = el('div', 'chat-item' + (c.id === appData.currentChatId ? ' active' : ''));
+    item.appendChild(el('div', 'chat-title', c.title || 'Диалог'));
+    var del = el('button', 'del-chat', '✕');
+    del.type = 'button';
     del.title = 'Удалить чат';
     del.onclick = function(e) { deleteChat(c.id, e); };
-
-    item.appendChild(tit);
     item.appendChild(del);
+    item.onclick = function() {
+      appData.currentChatId = c.id;
+      saveData();
+      renderChatList();
+      renderMessages(false);
+      document.getElementById('sidebar').classList.remove('open');
+    };
     box.appendChild(item);
   });
 }
 
-function handleAttachFiles(inp) {
+function exportAllHistory() {
+  var blob = new Blob([JSON.stringify(appData.chats, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+function importAllHistory(inp) {
+  var f = inp.files && inp.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    try {
+      var arr = JSON.parse(e.target.result);
+      if (Array.isArray(arr) && arr.length) {
+        appData.chats = arr;
+        appData.currentChatId = arr[0].id;
+        saveData();
+        renderChatList();
+        renderMessages(false);
+        alert('История успешно импортирована!');
+      } else {
+        alert('Файл не содержит списка чатов.');
+      }
+    } catch (err) {
+      alert('Ошибка чтения JSON-файла');
+    }
+    inp.value = '';
+  };
+  r.readAsText(f);
+}
+
+function openSettings() {
+  var s = appData.settings;
+  document.getElementById('setProxyUrl').value = s.proxyUrl || '';
+  document.getElementById('setYandexKey').value = s.yandexKey || '';
+  document.getElementById('setYandexFolder').value = s.yandexFolder || '';
+  document.getElementById('setGroqKey').value = s.groqKey || '';
+  document.getElementById('setGithubKey').value = s.githubKey || '';
+  document.getElementById('setMistralKey').value = s.mistralKey || '';
+  document.getElementById('setGeminiKey').value = s.geminiKey || '';
+  document.getElementById('setOpenrouterKey').value = s.openrouterKey || '';
+
+  var box = document.getElementById('multiModelsBox');
+  box.innerHTML = '';
+  var selectedSet = s.multiModels || [];
+  ALL_MODELS.forEach(function(m) {
+    var lbl = el('label', 'multi-opt');
+    var chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.value = m.key;
+    chk.checked = selectedSet.indexOf(m.key) !== -1;
+    lbl.appendChild(chk);
+    lbl.appendChild(el('span', '', m.label));
+    box.appendChild(lbl);
+  });
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.add('hidden');
+}
+
+function saveSettings() {
+  var s = appData.settings;
+  s.proxyUrl = document.getElementById('setProxyUrl').value.trim();
+  s.yandexKey = document.getElementById('setYandexKey').value.trim();
+  s.yandexFolder = document.getElementById('setYandexFolder').value.trim();
+  s.groqKey = document.getElementById('setGroqKey').value.trim();
+  s.githubKey = document.getElementById('setGithubKey').value.trim();
+  s.mistralKey = document.getElementById('setMistralKey').value.trim();
+  s.geminiKey = document.getElementById('setGeminiKey').value.trim();
+  s.openrouterKey = document.getElementById('setOpenrouterKey').value.trim();
+
+  var picked = [];
+  document.querySelectorAll('#multiModelsBox input[type="checkbox"]:checked').forEach(function(c) {
+    picked.push(c.value);
+  });
+  s.multiModels = picked.length ? picked : ['yandex|aliceai-llm/latest'];
+  saveData();
+  closeSettings();
+}
+function handleFilesSelect(inp) {
   var files = Array.from(inp.files || []);
   files.forEach(function(f) {
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      attachedFiles.push({ name: f.name, content: String(e.target.result || '') });
+    var r = new FileReader();
+    r.onload = function(e) {
+      pendingFiles.push({ name: f.name, content: String(e.target.result || '') });
       renderAttachBar();
     };
-    reader.readAsText(f);
+    r.readAsText(f);
   });
   inp.value = '';
 }
@@ -469,219 +466,23 @@ function handleAttachFiles(inp) {
 function renderAttachBar() {
   var bar = document.getElementById('attachBar');
   bar.innerHTML = '';
-  attachedFiles.forEach(function(f, idx) {
-    var chip = document.createElement('div');
-    chip.className = 'attach-chip';
-    chip.textContent = '📄 ' + f.name + ' ';
-    var rm = document.createElement('button');
-    rm.textContent = '✕';
-    rm.onclick = function() {
-      attachedFiles.splice(idx, 1);
+  pendingFiles.forEach(function(f, idx) {
+    var chip = el('div', 'attach-chip');
+    chip.appendChild(el('span', '', '📄 ' + f.name));
+    var b = el('button', '', '×');
+    b.type = 'button';
+    b.onclick = function() {
+      pendingFiles.splice(idx, 1);
       renderAttachBar();
     };
-    chip.appendChild(rm);
+    chip.appendChild(b);
     bar.appendChild(chip);
   });
 }
 
-function downloadTextFile(filename, content) {
-  var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = filename || 'output.txt';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function() {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 200);
-}
-var WORKING_GAS_PROXY = 'https://script.google.com/macros/s/AKfycbxFRqot5-_ifMcTGDI5nzvrdX_GWysR_AWcAoBDyshrHRkz8L9SJ1eNs8XBZxCKd8x4oA/exec';
-if (!appData.proxyUrl || appData.proxyUrl === 'https://google.com' || appData.proxyUrl.indexOf('workers.dev') !== -1) {
-  appData.proxyUrl = WORKING_GAS_PROXY;
-}
-
-function detectFilename(langTag, codeBody, index) {
-  if (langTag && langTag.indexOf(':') !== -1) {
-    return langTag.split(':').at(1).trim();
-  }
-  var cleanLang = String(langTag || '').trim().toLowerCase();
-  if (cleanLang === 'html' || codeBody.indexOf('<!DOCTYPE html>') !== -1) return 'index.html';
-  if (cleanLang === 'gs' || codeBody.indexOf('function doGet(') !== -1) return 'Code.gs';
-  if (cleanLang === 'javascript' || cleanLang === 'js') return 'script_' + (index + 1) + '.js';
-  if (cleanLang === 'css') return 'styles.css';
-  if (cleanLang === 'json') return 'data.json';
-  if (cleanLang === 'csv') return 'table.csv';
-  return 'file_' + (index + 1) + '.txt';
-}
-
-function renderFormattedContent(container, text) {
-  var regex = /```([^\n]*)\n([\s\(\S\)]*?)```/g;
-  var lastIdx = 0;
-  var match;
-  var blockCounter = 0;
-
-  while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIdx) {
-      var plainPart = text.slice(lastIdx, match.index).trim();
-      if (plainPart) {
-        var p = document.createElement('div');
-        p.style.whiteSpace = 'pre-wrap';
-        p.style.marginBottom = '8px';
-        p.textContent = plainPart;
-        container.appendChild(p);
-      }
-    }
-
-    var langHeader = match.at(1) || '';
-    var codeText = match.at(2) || '';
-    var fname = detectFilename(langHeader, codeText, blockCounter);
-    blockCounter++;
-
-    var card = document.createElement('div');
-    card.className = 'code-card';
-
-    var head = document.createElement('div');
-    head.className = 'code-head';
-
-    var fnEl = document.createElement('span');
-    fnEl.className = 'code-fname';
-    fnEl.textContent = '📄 ' + fname + ' (' + codeText.split('\n').length + ' стр.)';
-
-    var acts = document.createElement('div');
-    acts.className = 'code-actions';
-
-    var btnCp = document.createElement('button');
-    btnCp.className = 'btn-cp';
-    btnCp.textContent = '📋 Копировать';
-    (function(codeVal) {
-      btnCp.onclick = function() {
-        navigator.clipboard.writeText(codeVal);
-        showToast('Код скопирован в буфер обмена');
-      };
-    })(codeText);
-
-    var btnDl = document.createElement('button');
-    btnDl.className = 'btn-dl';
-    btnDl.textContent = '💾 Скачать ' + fname;
-    (function(fileVal, codeVal) {
-      btnDl.onclick = function() {
-        downloadTextFile(fileVal, codeVal);
-      };
-    })(fname, codeText);
-
-    acts.appendChild(btnCp);
-    acts.appendChild(btnDl);
-    head.appendChild(fnEl);
-    head.appendChild(acts);
-
-    var pre = document.createElement('pre');
-    pre.className = 'code-body';
-    pre.textContent = codeText;
-
-    card.appendChild(head);
-    card.appendChild(pre);
-    container.appendChild(card);
-
-    lastIdx = regex.lastIndex;
-  }
-
-  if (lastIdx < text.length) {
-    var tail = text.slice(lastIdx).trim();
-    if (tail) {
-      var pTail = document.createElement('div');
-      pTail.style.whiteSpace = 'pre-wrap';
-      pTail.textContent = tail;
-      container.appendChild(pTail);
-    }
-  }
-}
-
-function renderMessages(preserveScroll) {
-  var box = document.getElementById('messagesBox');
-  var prevScrollTop = box.scrollTop;
-  box.innerHTML = '';
-  var chat = getActiveChat();
-  if (!chat || !chat.messages.length) {
-    var welcome = document.createElement('div');
-    welcome.style.cssText = 'text-align:center;color:var(--m);margin:auto;max-width:520px;padding:24px;';
-    welcome.innerHTML = '<h2 style="color:var(--t);margin-bottom:8px;">👋 Добро пожаловать в AIbox</h2><p style="font-size:14px;line-height:1.5;">Выберите режим <b>🚀 Все выбранные модели (во вкладках)</b> или одну конкретную нейросеть, прикрепите файл и отправьте задачу. Включённый <b>🌐 Веб-поиск</b> автоматически подтягивает свежие данные и текущую дату!</p>';
-    box.appendChild(welcome);
-    return;
-  }
-
-  chat.messages.forEach(function(m) {
-    var wrap = document.createElement('div');
-    wrap.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
-
-    var meta = document.createElement('div');
-    meta.className = 'msg-meta';
-    meta.textContent = (m.role === 'user' ? 'Вы' : (m.responses && m.responses.length > 1 ? 'Мульти-ответ (' + m.responses.length + ' моделей)' : (m.modelLabel || 'AI'))) + (m.time ? ' • ' + m.time : '');
-    wrap.appendChild(meta);
-
-    var bubble = document.createElement('div');
-    bubble.className = 'bubble';
-
-    if (m.files && m.files.length) {
-      m.files.forEach(function(fn) {
-        var pill = document.createElement('div');
-        pill.className = 'file-pill';
-        pill.textContent = '📎 ' + fn;
-        bubble.appendChild(pill);
-      });
-    }
-
-    if (m.role === 'user') {
-      var uTxt = document.createElement('div');
-      uTxt.style.whiteSpace = 'pre-wrap';
-      uTxt.textContent = m.displayText || m.content;
-      bubble.appendChild(uTxt);
-    } else if (m.responses && m.responses.length) {
-      var activeTab = m.activeTab || 0;
-      if (activeTab >= m.responses.length) activeTab = 0;
-
-      if (m.responses.length > 1) {
-        var tabBar = document.createElement('div');
-        tabBar.className = 'resp-tabs';
-        m.responses.forEach(function(r, rIdx) {
-          var tb = document.createElement('button');
-          tb.className = 'resp-tab' + (rIdx === activeTab ? ' active' : '') + (r.isError ? ' err' : '') + (r.isPending ? ' pending' : '');
-          var iconPrefix = r.isPending ? '' : (r.isError ? '⚠️ ' : '🤖 ');
-          tb.textContent = iconPrefix + r.modelLabel;
-          tb.onclick = function() {
-            m.activeTab = rIdx;
-            saveData();
-            renderMessages(true);
-          };
-          tabBar.appendChild(tb);
-        });
-        bubble.appendChild(tabBar);
-      }
-
-      var curResp = m.responses.at(activeTab);
-      if (curResp) {
-        renderFormattedContent(bubble, curResp.text);
-      }
-    } else {
-      renderFormattedContent(bubble, m.content || '');
-    }
-
-    wrap.appendChild(bubble);
-    box.appendChild(wrap);
-  });
-
-  requestAnimationFrame(function() {
-    if (preserveScroll) {
-      box.scrollTop = prevScrollTop;
-    } else {
-      box.scrollTop = box.scrollHeight;
-    }
-  });
-}
-function autoGrow(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+function autoResize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 150) + 'px';
 }
 
 function handleKey(e) {
@@ -691,399 +492,525 @@ function handleKey(e) {
   }
 }
 
-function nowTimeStr() {
-  var d = new Date();
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+function detectFilename(lang, codeText) {
+  var l = String(lang || '').trim().toLowerCase();
+  var head = String(codeText || '').slice(0, 300);
+  if (l === 'html' || head.indexOf('<!DOCTYPE html>') !== -1 || head.indexOf('<html') !== -1) return 'index.html';
+  if (head.indexOf('function doGet(') !== -1 || head.indexOf('SpreadsheetApp.') !== -1) return 'Code.gs';
+  if (l === 'js' || l === 'javascript') return 'script.js';
+  if (l === 'css') return 'styles.css';
+  if (l === 'json') return 'data.json';
+  if (l === 'py' || l === 'python') return 'script.py';
+  if (l === 'sql') return 'query.sql';
+  if (l === 'md' || l === 'markdown') return 'README.md';
+  return 'code_' + Date.now() + '.txt';
 }
 
-function extractMsgText(m) {
-  if (m.role === 'user') return m.content || '';
-  if (m.responses && m.responses.length) {
-    var idx = m.activeTab || 0;
-    if (idx >= m.responses.length) idx = 0;
-    return m.responses.at(idx).text || '';
+function renderFormattedContent(container, text) {
+  var raw = String(text || '');
+  var parts = raw.split(/```/);
+  parts.forEach(function(part, idx) {
+    if (idx % 2 === 0) {
+      if (part) {
+        var span = el('div', 'resp-body', part);
+        container.appendChild(span);
+      }
+    } else {
+      var firstNl = part.indexOf('\n');
+      var lang = firstNl !== -1 ? part.slice(0, firstNl).trim() : '';
+      var code = firstNl !== -1 ? part.slice(firstNl + 1) : part;
+      var linesCount = code ? code.split('\n').length : 0;
+      var fname = detectFilename(lang, code);
+
+      var card = el('div', 'code-card');
+      var hd = el('div', 'code-head');
+      hd.appendChild(el('span', '', '📄 ' + fname + ' (' + linesCount + ' стр.)'));
+
+      var btns = el('div', 'code-btns');
+      var bCopy = el('button', '', '📋 Копировать');
+      bCopy.type = 'button';
+      bCopy.onclick = function() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code);
+        }
+        bCopy.textContent = '✅ Скопировано';
+        setTimeout(function() { bCopy.textContent = '📋 Копировать'; }, 1600);
+      };
+
+      var bDl = el('button', '', '💾 Скачать ' + fname);
+      bDl.type = 'button';
+      bDl.onclick = function() {
+        var blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        a.click();
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+      };
+
+      btns.appendChild(bCopy);
+      btns.appendChild(bDl);
+      hd.appendChild(btns);
+      card.appendChild(hd);
+
+      var pre = el('pre', 'code-body', code);
+      card.appendChild(pre);
+      container.appendChild(card);
+    }
+  });
+}
+
+function renderMessages(preserveScroll) {
+  var box = document.getElementById('messagesBox');
+  var prevScroll = box.scrollTop;
+  var chat = getCurrentChat();
+  box.innerHTML = '';
+
+  if (!chat || !chat.messages.length) {
+    var empty = el('div', 'bubble', '👋 Привет! Выберите одну модель или «🚀 Все выбранные модели (во вкладках)», при необходимости включите «🌐 Веб-поиск» и задайте вопрос.');
+    empty.style.cssText = 'background:#fff;border:1px solid var(--b);color:var(--m);max-width:560px;margin:auto;text-align:center;';
+    box.appendChild(empty);
+    return;
   }
-  return m.content || '';
+
+  chat.messages.forEach(function(m, msgIdx) {
+    if (m.role === 'user') {
+      var wrap = el('div', 'msg user');
+      if (m.time) wrap.appendChild(el('div', 'msg-meta', 'Вы • ' + m.time));
+      var bub = el('div', 'bubble');
+      if (m.files && m.files.length) {
+        var fRow = el('div');
+        m.files.forEach(function(fn) { fRow.appendChild(el('span', 'file-pill', '📎 ' + fn)); });
+        bub.appendChild(fRow);
+      }
+      bub.appendChild(document.createTextNode(m.text || ''));
+      wrap.appendChild(bub);
+      box.appendChild(wrap);
+    } else {
+      var aiWrap = el('div', 'msg ai');
+      var resps = Array.isArray(m.responses) ? m.responses : [];
+      if (m.time) aiWrap.appendChild(el('div', 'msg-meta', 'Ответ (' + resps.length + ' моб.) • ' + m.time));
+      var aiBub = el('div', 'bubble');
+
+      if (resps.length > 1) {
+        var tabs = el('div', 'resp-tabs');
+        resps.forEach(function(r, rIdx) {
+          var ico = r.status === 'pending' ? '⏳ ' : (r.status === 'error' ? '⚠️ ' : '🤖 ');
+          var tBtn = el('button', 'resp-tab' + (m.activeTab === rIdx ? ' active' : '') + (r.status === 'error' ? ' err' : ''), ico + r.label);
+          tBtn.type = 'button';
+          tBtn.onclick = function() {
+            m.activeTab = rIdx;
+            saveData();
+            renderMessages(true);
+          };
+          tabs.appendChild(tBtn);
+        });
+        aiBub.appendChild(tabs);
+      }
+
+      var activeIdx = typeof m.activeTab === 'number' && resps[m.activeTab] ? m.activeTab : 0;
+      var curResp = resps[activeIdx];
+      if (curResp) {
+        if (curResp.status === 'pending') {
+          aiBub.appendChild(el('div', 'resp-body', '⏳ Модель формирует ответ, подождите...'));
+        } else if (curResp.status === 'error') {
+          var errDiv = el('div', 'resp-body', '❌ Ошибка (' + curResp.label + '):\n' + curResp.text);
+          errDiv.style.color = '#b91c1c';
+          aiBub.appendChild(errDiv);
+
+          var retryBtn = el('button', 'btn-retry', '🔄 Повторить запрос для этой модели');
+          retryBtn.type = 'button';
+          retryBtn.onclick = function() { retryFailedModel(msgIdx, activeIdx); };
+          aiBub.appendChild(retryBtn);
+        } else {
+          renderFormattedContent(aiBub, curResp.text);
+        }
+      }
+
+      aiWrap.appendChild(aiBub);
+      box.appendChild(aiWrap);
+    }
+  });
+
+  if (preserveScroll) {
+    requestAnimationFrame(function() { box.scrollTop = prevScroll; });
+  } else {
+    requestAnimationFrame(function() { box.scrollTop = box.scrollHeight; });
+  }
 }
 
-async function proxyFetchJson(targetUrl, options, timeoutMs) {
-  var pUrl = (appData.proxyUrl || '').trim();
-  if (!pUrl) pUrl = DEFAULT_PROXY;
+function getProxyUrl() {
+  var u = (appData.settings && appData.settings.proxyUrl) ? appData.settings.proxyUrl.trim() : '';
+  return u || DEFAULT_PROXY_URL;
+}
+
+function proxyFetchJson(targetUrl, options, timeoutMs) {
+  timeoutMs = timeoutMs || 75000;
+  var payloadObj = {
+    url: targetUrl,
+    method: (options && options.method) || 'POST',
+    headers: (options && options.headers) || {},
+    body: (options && options.body) || ''
+  };
+  var serialized = JSON.stringify(payloadObj);
+  var proxyBase = getProxyUrl();
 
   var controller = new AbortController();
-  var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 90000);
+  var timer = setTimeout(function() { controller.abort(); }, timeoutMs);
 
-  try {
-    var reqMethod = options.method || 'POST';
-    var packet = JSON.stringify({
-      url: targetUrl,
-      method: reqMethod,
-      headers: options.headers || {},
-      body: options.body || ''
+  var fetchPromise;
+  if (serialized.length < 1400) {
+    fetchPromise = fetch(proxyBase + '?q=' + encodeURIComponent(serialized), {
+      method: 'GET',
+      signal: controller.signal
     });
-
-    var gasRes;
-    if (packet.length < 1500 && targetUrl.indexOf('github') === -1) {
-      gasRes = await fetch(pUrl + '?data=' + encodeURIComponent(packet), {
-        method: 'GET',
-        redirect: 'follow',
-        signal: controller.signal
-      });
-    } else {
-      gasRes = await fetch(pUrl, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: packet,
-        signal: controller.signal
-      });
-    }
-
-    var rawEnvelope = await gasRes.text();
-    var envelope = JSON.parse(rawEnvelope);
-    var parsedBody = {};
-    try {
-      parsedBody = envelope.text ? JSON.parse(envelope.text) : {};
-    } catch (parseErr) {
-      parsedBody = { error: { message: envelope.text || 'Пустой ответ' }, rawText: envelope.text || '' };
-    }
-    return { ok: envelope.status >= 200 && envelope.status < 300, status: envelope.status, data: parsedBody };
-  } catch (err) {
-    if (err && err.name === 'AbortError') {
-      throw new Error('Превышено время ожидания ответа (90 сек).');
-    }
-    throw err;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function fetchLiveWebContext(queryText) {
-  if (!appData.webSearch || !queryText) return '';
-  try {
-    var cleanQ = queryText.slice(0, 180).trim();
-    var ddgHost = ['https://api', 'duckduckgo', 'com'].join('.');
-    var ddgUrl = ddgHost + '/?q=' + encodeURIComponent(cleanQ) + '&format=json&no_html=1&skip_disambig=1';
-    var res = await proxyFetchJson(ddgUrl, { method: 'GET' }, 12000);
-    if (!res.ok || !res.data) return '';
-    var snippets = [];
-    if (res.data.AbstractText) snippets.push(res.data.AbstractText);
-    if (Array.isArray(res.data.RelatedTopics)) {
-      res.data.RelatedTopics.slice(0, 4).forEach(function(item) {
-        if (item && item.Text) snippets.push(item.Text);
-      });
-    }
-    return snippets.length ? snippets.join('\n- ') : '';
-  } catch (e) {
-    return '';
-  }
-}
-
-async function sendMessage() {
-  if (isGenerating) return;
-  var inp = document.getElementById('promptInput');
-  var userText = inp.value.trim();
-  if (!userText && !attachedFiles.length) return;
-
-  var sel = document.getElementById('modelSelect');
-  var selVal = sel.value;
-
-  var targets = [];
-  if (selVal === 'multi|all') {
-    appData.multiSelected.forEach(function(val) {
-      var found = ALL_MODELS_CATALOG.find(function(x) { return x.val === val; });
-      if (found && appData.keys[found.provider]) {
-        var p = found.val.split('|');
-        targets.push({ provider: p.at(0), modelId: p.at(1), modelLabel: found.label });
-      }
-    });
-    if (!targets.length) {
-      alert('Для мульти-режима не заполнено ни одного ключа у отмеченных моделей. Откройте ⚙️ Ключи.');
-      openSettings();
-      return;
-    }
   } else {
-    var parts = selVal.split('|');
-    var provider = parts.at(0);
-    var modelId = parts.at(1);
-    var modelLabel = sel.options.item(sel.selectedIndex).text;
-    if (!appData.keys[provider]) {
-      alert('Для модели "' + modelLabel + '" не указан API-ключ. Откройте ⚙️ Ключи и вставьте его.');
-      openSettings();
-      return;
-    }
-    targets.push({ provider: provider, modelId: modelId, modelLabel: modelLabel });
-  }
-
-  var chat = getActiveChat();
-  if (!chat.messages.length && userText) {
-    chat.title = userText.slice(0, 38) + (userText.length > 38 ? '...' : '');
-  }
-
-  var fullPayloadText = userText;
-  var fileNames = [];
-  if (attachedFiles.length) {
-    attachedFiles.forEach(function(f) {
-      fileNames.push(f.name);
-      fullPayloadText += '\n\n--- СОДЕРЖИМОЕ ПРИКРЕПЛЁННОГО ФАЙЛА: ' + f.name + ' ---\n' + f.content + '\n--- КОНЕЦ ФАЙЛА: ' + f.name + ' ---';
+    fetchPromise = fetch(proxyBase, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: serialized,
+      signal: controller.signal
     });
   }
 
-  chat.messages.push({
-    role: 'user',
-    displayText: userText || '(Прикреплены файлы)',
-    content: fullPayloadText,
-    files: fileNames,
-    time: nowTimeStr()
-  });
-
-  var historySnapshot = chat.messages.slice();
-
-  var initialResponses = targets.map(function(t) {
-    return { modelLabel: '⏳ ' + t.modelLabel, text: '⏳ Модель формирует ответ, подождите...', isError: false, isPending: true };
-  });
-
-  var aiMsgObj = {
-    role: 'assistant',
-    responses: initialResponses,
-    activeTab: 0,
-    modelLabel: targets.at(0).modelLabel,
-    time: nowTimeStr()
-  };
-  chat.messages.push(aiMsgObj);
-
-  inp.value = '';
-  inp.style.height = '46px';
-  attachedFiles = [];
-  renderAttachBar();
-  saveData();
-  renderChatList();
-  renderMessages(false);
-
-  isGenerating = true;
-  var sendBtn = document.getElementById('sendBtn');
-  sendBtn.disabled = true;
-  sendBtn.textContent = '⏳ Ждём...';
-
-  var webContext = await fetchLiveWebContext(userText);
-  var finishedCount = 0;
-  var firstDoneSwitched = false;
-
-  targets.forEach(function(t, idx) {
-    callAIProvider(t.provider, t.modelId, appData.keys[t.provider], historySnapshot, webContext)
-      .then(function(txt) {
-        aiMsgObj.responses[idx] = { modelLabel: t.modelLabel, text: txt, isError: false, isPending: false };
-        if (!firstDoneSwitched) {
-          firstDoneSwitched = true;
-          aiMsgObj.activeTab = idx;
-        }
-      })
-      .catch(function(err) {
-        aiMsgObj.responses[idx] = {
-          modelLabel: t.modelLabel,
-          text: '❌ Ошибка (' + t.modelLabel + '):\n' + (err.message || String(err)),
-          isError: true,
-          isPending: false
-        };
-      })
-      .finally(function() {
-        finishedCount++;
-        if (finishedCount >= targets.length) {
-          isGenerating = false;
-          sendBtn.disabled = false;
-          sendBtn.textContent = 'Отправить';
-        }
-        saveData();
-        renderMessages(true);
-      });
-  });
+  return fetchPromise
+    .then(function(r) { return r.text(); })
+    .then(function(txt) {
+      clearTimeout(timer);
+      var outer;
+      try {
+        outer = JSON.parse(txt);
+      } catch (e) {
+        throw new Error('Неожиданный ответ прокси: ' + txt.slice(0, 120));
+      }
+      return outer;
+    })
+    .catch(function(err) {
+      clearTimeout(timer);
+      if (err && err.name === 'AbortError') throw new Error('Превышено время ожидания ответа (таймаут)');
+      throw err;
+    });
 }
+
+function fetchLiveWebContext(query) {
+  var q = String(query || '').trim().slice(0, 180);
+  if (!q) return Promise.resolve('');
+  var proxyBase = getProxyUrl();
+  return fetch(proxyBase + '?search=' + encodeURIComponent(q))
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (!d || !d.body) return '';
+      var parsed = JSON.parse(d.body);
+      var snips = Array.isArray(parsed.snippets) ? parsed.snippets : [];
+      return snips.length ? ('Актуальные данные из поиска:\n- ' + snips.join('\n- ')) : '';
+    })
+    .catch(function() { return ''; });
+}
+
 function trimHistoryForGroq(msgs, maxChars) {
-  var res = [];
+  maxChars = maxChars || 12000;
+  var out = [];
   var total = 0;
   for (var i = msgs.length - 1; i >= 0; i--) {
     var m = msgs[i];
-    if (m.isPending) continue;
-    var txt = extractMsgText(m);
-    if (txt.length > maxChars) txt = txt.slice(0, maxChars) + '\n...(текст сокращён под лимит Groq)';
-    if (total + txt.length > maxChars && res.length > 0) break;
-    res.unshift({ role: m.role === 'user' ? 'user' : 'assistant', content: txt });
+    var txt = String(m.fullPrompt || m.text || '');
+    if (total + txt.length > maxChars) {
+      var remain = Math.max(0, maxChars - total);
+      if (remain > 400) {
+        out.unshift({ role: m.role, content: txt.slice(0, remain) + '\n...(текст сокращён под лимит Groq)' });
+      }
+      break;
+    }
+    out.unshift({ role: m.role, content: txt });
     total += txt.length;
   }
-  return res;
+  return out;
 }
 
-async function callAIProvider(provider, modelId, apiKey, historyMsgs, webContext) {
-  var nowStr = new Date().toLocaleString('ru-RU', { dateStyle: 'full', timeStyle: 'short' });
-  var liveSystemPrompt = SYSTEM_PROMPT + '\nТекущая дата и время: ' + nowStr + '.';
-  if (webContext) {
-    liveSystemPrompt += '\nАктуальные данные из интернета по запросу пользователя:\n- ' + webContext;
-  }
+function buildSystemPrompt(webContext) {
+  var nowStr = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
+  var base = 'Ты полезный ИИ-ассистент. Текущая дата и время (Москва): ' + nowStr + '. Отвечай на русском языке чётко и по делу.';
+  if (webContext) base += '\n\n' + webContext;
+  return base;
+}
 
-  var openAiStyleMsgs = [{ role: 'system', content: liveSystemPrompt }];
-  historyMsgs.forEach(function(m) {
-    if (!m.isPending) {
-      openAiStyleMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', content: extractMsgText(m) });
+function callAIProvider(provider, modelId, historyMsgs, webContext) {
+  var s = appData.settings || {};
+  var sysPrompt = buildSystemPrompt(webContext);
+
+  var URL_GROQ = 'https://' + '://groq.com';
+  var URL_GITHUB = 'https://' + 'models.github.ai/inference/chat/completions';
+  var URL_MISTRAL = 'https://' + 'api.mistral.ai/v1/chat/completions';
+  var URL_OPENROUTER = 'https://' + 'openrouter.ai/api/v1/chat/completions';
+  var URL_YANDEX = 'https://' + 'llm.api.cloud.yandex.net/foundationModels/v1/completion';
+  var URL_GEMINI_BASE = 'https://' + '://googleapis.com';
+
+  var cleanMsgs = historyMsgs.map(function(m) {
+    if (m.role === 'user') {
+      return { role: 'user', content: m.fullPrompt || m.text || '' };
     }
-  });
+    var rList = Array.isArray(m.responses) ? m.responses : [];
+    var actIdx = typeof m.activeTab === 'number' && rList[m.activeTab] ? m.activeTab : 0;
+    var ans = (rList[actIdx] && rList[actIdx].status === 'done') ? rList[actIdx].text : '';
+    return { role: 'assistant', content: ans };
+  }).filter(function(m) { return m.content; });
 
   if (provider === 'groq') {
-    var grHost = ['https://api', 'groq', 'com'].join('.');
-    var groqMsgs = [{ role: 'system', content: liveSystemPrompt }].concat(trimHistoryForGroq(historyMsgs, 12000));
-    var resGr = await proxyFetchJson(grHost + '/openai/v1/chat/completions', {
+    if (!s.groqKey) return Promise.reject(new Error('Не указан Groq API Key в ⚙️ Ключи'));
+    var groqMsgs = [{ role: 'system', content: sysPrompt }].concat(trimHistoryForGroq(cleanMsgs, 12000));
+    return proxyFetchJson(URL_GROQ, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+      headers: { 'Authorization': 'Bearer ' + s.groqKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: modelId, messages: groqMsgs, temperature: 0.3 })
-    }, 60000);
-    if (!resGr.ok) throw new Error((resGr.data.error && resGr.data.error.message) || JSON.stringify(resGr.data));
-    return resGr.data.choices.at(0).message.content;
-  }
-
-  if (provider === 'mistral') {
-    var msHost = ['https://api', 'mistral', 'ai'].join('.');
-    var resMs = await proxyFetchJson(msHost + '/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 60000);
-    if (!resMs.ok) throw new Error((resMs.data.error && resMs.data.error.message) || (resMs.data.message) || JSON.stringify(resMs.data));
-    return resMs.data.choices.at(0).message.content;
-  }
-
-  if (provider === 'yandex') {
-    if (!appData.yandexFolder) throw new Error('Не указан Folder ID каталога Яндекс Облака в настройках ⚙️ Ключи');
-    var yxMsgs = [{ role: 'system', text: liveSystemPrompt }];
-    historyMsgs.forEach(function(m) {
-      if (!m.isPending) {
-        yxMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', text: extractMsgText(m) });
-      }
+    }).then(function(res) {
+      var data = JSON.parse(res.body || '{}');
+      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+      var choice = data.choices && data.choices[0];
+      return (choice && choice.message && choice.message.content) || 'Пустой ответ от Groq';
     });
-    var yxHost = ['https://llm', 'api', 'cloud', 'yandex', 'net'].join('.');
-    var resYx = await proxyFetchJson(yxHost + '/foundationModels/v1/completion', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Api-Key ' + apiKey,
-        'x-folder-id': appData.yandexFolder
-      },
-      body: JSON.stringify({
-        modelUri: 'gpt://' + appData.yandexFolder + '/' + modelId,
-        completionOptions: { stream: false, temperature: 0.3, maxTokens: 4000 },
-        messages: yxMsgs
-      })
-    }, 60000);
-    if (!resYx.ok) throw new Error((resYx.data.error && resYx.data.error.message) || (resYx.data.message) || JSON.stringify(resYx.data));
-    return resYx.data.result.alternatives.at(0).message.text;
   }
 
   if (provider === 'github') {
-    var ghHost = ['https://models', 'github', 'ai'].join('.');
-    var resGh = await proxyFetchJson(ghHost + '/inference/chat/completions', {
+    if (!s.githubKey) return Promise.reject(new Error('Не указан GitHub Token в ⚙️ Ключи'));
+    var ghMsgs = [{ role: 'system', content: sysPrompt }].concat(cleanMsgs);
+    return proxyFetchJson(URL_GITHUB, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + s.githubKey,
         'Accept': 'application/json',
-        'Authorization': 'Bearer ' + apiKey
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 90000);
-    if (!resGh.ok) throw new Error((resGh.data.error && resGh.data.error.message) || resGh.data.message || JSON.stringify(resGh.data));
-    if (resGh.data && Array.isArray(resGh.data.choices) && resGh.data.choices.length) {
-      return resGh.data.choices.at(0).message.content;
-    }
-    throw new Error('Неожиданный ответ GitHub: ' + JSON.stringify(resGh.data));
+      body: JSON.stringify({ model: modelId, messages: ghMsgs, temperature: 0.3 })
+    }).then(function(res) {
+      var data;
+      try { data = JSON.parse(res.body || '{}'); } catch (e) { throw new Error('Неожиданный ответ GitHub: ' + String(res.body || '').slice(0, 140)); }
+      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+      var choice = data.choices && data.choices[0];
+      return (choice && choice.message && choice.message.content) || 'Пустой ответ от GitHub Models';
+    });
+  }
+
+  if (provider === 'mistral') {
+    if (!s.mistralKey) return Promise.reject(new Error('Не указан Mistral API Key в ⚙️ Ключи'));
+    var msMsgs = [{ role: 'system', content: sysPrompt }].concat(cleanMsgs);
+    return proxyFetchJson(URL_MISTRAL, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + s.mistralKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: modelId, messages: msMsgs, temperature: 0.3 })
+    }).then(function(res) {
+      var data = JSON.parse(res.body || '{}');
+      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+      var choice = data.choices && data.choices[0];
+      return (choice && choice.message && choice.message.content) || 'Пустой ответ от Mistral';
+    });
   }
 
   if (provider === 'openrouter') {
-    var orHost = ['https://openrouter', 'ai'].join('.');
-    var resOr = await proxyFetchJson(orHost + '/api/v1/chat/completions', {
+    if (!s.openrouterKey) return Promise.reject(new Error('Не указан OpenRouter API Key в ⚙️ Ключи'));
+    var orMsgs = [{ role: 'system', content: sysPrompt }].concat(cleanMsgs);
+    return proxyFetchJson(URL_OPENROUTER, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + apiKey,
+        'Authorization': 'Bearer ' + s.openrouterKey,
         'HTTP-Referer': location.href,
-        'X-Title': 'AIbox'
+        'X-Title': 'AIbox',
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ model: modelId, messages: openAiStyleMsgs, temperature: 0.3 })
-    }, 60000);
-    if (!resOr.ok) throw new Error((resOr.data.error && resOr.data.error.message) || JSON.stringify(resOr.data));
-    return resOr.data.choices.at(0).message.content;
+      body: JSON.stringify({ model: modelId, messages: orMsgs, temperature: 0.3 })
+    }).then(function(res) {
+      var data = JSON.parse(res.body || '{}');
+      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+      var choice = data.choices && data.choices[0];
+      return (choice && choice.message && choice.message.content) || 'Пустой ответ от OpenRouter';
+    });
+  }
+
+  if (provider === 'yandex') {
+    if (!s.yandexKey || !s.yandexFolder) return Promise.reject(new Error('Укажите Yandex API Key и Folder ID в ⚙️ Ключи'));
+    var yaMsgs = [{ role: 'system', text: sysPrompt }].concat(cleanMsgs.map(function(m) {
+      return { role: m.role, text: m.content };
+    }));
+    return proxyFetchJson(URL_YANDEX, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Api-Key ' + s.yandexKey,
+        'x-folder-id': s.yandexFolder,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        modelUri: 'gpt://' + s.yandexFolder + '/' + modelId,
+        completionOptions: { stream: false, temperature: 0.3, maxTokens: 4000 },
+        messages: yaMsgs
+      })
+    }).then(function(res) {
+      var data = JSON.parse(res.body || '{}');
+      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+      var alt = data.result && data.result.alternatives && data.result.alternatives[0];
+      return (alt && alt.message && alt.message.text) || 'Пустой ответ от Яндекс Облака';
+    });
   }
 
   if (provider === 'gemini') {
-    var contents = [];
-    historyMsgs.forEach(function(m) {
-      if (!m.isPending) {
-        contents.push({
-          role: m.role === 'user' ? 'user' : 'model',
-          parts: [{ text: extractMsgText(m) }]
-        });
-      }
+    if (!s.geminiKey) return Promise.reject(new Error('Не указан Google Gemini API Key в ⚙️ Ключи'));
+    var gemContents = cleanMsgs.map(function(m) {
+      return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] };
     });
-    var gemHost = ['https://generativelanguage', 'googleapis', 'com'].join('.');
-    var rawGemUrl = gemHost + '/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
-    var gemPayload = {
-      systemInstruction: { parts: [{ text: liveSystemPrompt }] },
-      contents: contents,
+    var gemBody = {
+      systemInstruction: { parts: [{ text: sysPrompt }] },
+      contents: gemContents,
       generationConfig: { temperature: 0.3 }
     };
-    if (appData.webSearch) {
-      gemPayload.tools = [{ googleSearch: {} }];
-    }
-    var resGem = await proxyFetchJson(rawGemUrl, {
+    if (appData.webSearch) gemBody.tools = [{ googleSearch: {} }];
+
+    return proxyFetchJson(URL_GEMINI_BASE + modelId + ':generateContent?key=' + encodeURIComponent(s.geminiKey), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(gemPayload)
-    }, 90000);
-    if (!resGem.ok) throw new Error((resGem.data.error && resGem.data.error.message) || JSON.stringify(resGem.data));
-    return resGem.data.candidates.at(0).content.parts.at(0).text;
+      body: JSON.stringify(gemBody)
+    }).then(function(res) {
+      var data = JSON.parse(res.body || '{}');
+      if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+      var cand = data.candidates && data.candidates[0];
+      var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
+      return (part && part.text) || 'Пустой ответ от Gemini';
+    });
   }
 
-  throw new Error('Неизвестный провайдер');
+  return Promise.reject(new Error('Неизвестный провайдер: ' + provider));
+}
+function getModelLabel(key) {
+  var found = ALL_MODELS.find(function(m) { return m.key === key; });
+  return found ? found.label : key;
 }
 
-function exportAllHistory() {
-  var backup = { exportedAt: new Date().toISOString(), chats: appData.chats };
-  downloadTextFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(backup, null, 2));
-}
+function sendMessage() {
+  if (isSending) return;
+  var inp = document.getElementById('promptInput');
+  var userText = inp.value.trim();
+  if (!userText && !pendingFiles.length) return;
 
-function importAllHistory(inp) {
-  var f = inp.files.item(0);
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(e) {
-    try {
-      var parsed = JSON.parse(String(e.target.result || '{}'));
-      if (parsed.chats && Array.isArray(parsed.chats)) {
-        appData.chats = parsed.chats;
-        appData.activeChatId = appData.chats.length ? appData.chats.at(0).id : null;
-        if (!appData.chats.length) createNewChat(true);
-        saveData();
-        renderChatList();
-        renderMessages(false);
-        showToast('История успешно загружена');
-      } else {
-        alert('Неверный формат файла истории');
-      }
-    } catch (err) {
-      alert('Ошибка чтения JSON-файла');
-    }
-  };
-  r.readAsText(f);
+  var fullPrompt = userText;
+  var fileNames = [];
+  if (pendingFiles.length) {
+    pendingFiles.forEach(function(f) {
+      fileNames.push(f.name);
+      fullPrompt += '\n\n--- Файл: ' + f.name + ' ---\n' + f.content + '\n--- Конец файла: ' + f.name + ' ---';
+    });
+  }
+
+  var chat = getCurrentChat();
+  if (!chat.messages.length && userText) {
+    chat.title = userText.slice(0, 38) + (userText.length > 38 ? '...' : '');
+    renderChatList();
+  }
+
+  var nowTime = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  chat.messages.push({
+    role: 'user',
+    text: userText || ('Прикреплены файлы: ' + fileNames.join(', ')),
+    fullPrompt: fullPrompt,
+    files: fileNames,
+    time: nowTime
+  });
+
   inp.value = '';
+  inp.style.height = '44px';
+  pendingFiles = [];
+  renderAttachBar();
+
+  var targetKeys = appData.selectedModel === 'multi|all'
+    ? (appData.settings.multiModels || ['yandex|aliceai-llm/latest'])
+    : [appData.selectedModel];
+
+  var aiMsg = {
+    role: 'assistant',
+    time: nowTime,
+    activeTab: 0,
+    responses: targetKeys.map(function(k) {
+      return { modelKey: k, label: getModelLabel(k), status: 'pending', text: '' };
+    })
+  };
+  chat.messages.push(aiMsg);
+  saveData();
+  renderMessages(false);
+
+  isSending = true;
+  var sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  sendBtn.textContent = '⏳...';
+
+  var historyForApi = chat.messages.slice(0, chat.messages.length - 1);
+  var firstResolved = false;
+
+  Promise.resolve()
+    .then(function() {
+      return appData.webSearch ? fetchLiveWebContext(userText) : '';
+    })
+    .then(function(webCtx) {
+      var promises = aiMsg.responses.map(function(respObj, rIdx) {
+        var parts = respObj.modelKey.split('|');
+        return callAIProvider(parts[0], parts[1], historyForApi, webCtx)
+          .then(function(ans) {
+            respObj.status = 'done';
+            respObj.text = ans;
+            if (!firstResolved) {
+              firstResolved = true;
+              aiMsg.activeTab = rIdx;
+            }
+            saveData();
+            renderMessages(true);
+          })
+          .catch(function(err) {
+            respObj.status = 'error';
+            respObj.text = (err && err.message) ? err.message : String(err);
+            saveData();
+            renderMessages(true);
+          });
+      });
+      return Promise.allSettled(promises);
+    })
+    .finally(function() {
+      isSending = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Отправить';
+    });
 }
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    var sm = document.getElementById('settingsModal');
-    if (sm) sm.classList.add('hidden');
-  }
-});
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    var sm = document.getElementById('settingsModal');
-    if (sm) sm.classList.add('hidden');
-  }
-});
+
+function retryFailedModel(msgIdx, respIdx) {
+  var chat = getCurrentChat();
+  if (!chat || !chat.messages || !chat.messages[msgIdx]) return;
+  var aiMsg = chat.messages[msgIdx];
+  var respObj = aiMsg.responses && aiMsg.responses[respIdx];
+  if (!respObj) return;
+
+  respObj.status = 'pending';
+  respObj.text = '';
+  saveData();
+  renderMessages(true);
+
+  var historySlice = chat.messages.slice(0, msgIdx);
+  var lastUser = historySlice.slice().reverse().find(function(m) { return m.role === 'user'; });
+  var parts = respObj.modelKey.split('|');
+
+  Promise.resolve()
+    .then(function() {
+      return (appData.webSearch && lastUser) ? fetchLiveWebContext(lastUser.text) : '';
+    })
+    .then(function(webCtx) {
+      return callAIProvider(parts[0], parts[1], historySlice, webCtx);
+    })
+    .then(function(ans) {
+      respObj.status = 'done';
+      respObj.text = ans;
+      saveData();
+      renderMessages(true);
+    })
+    .catch(function(err) {
+      respObj.status = 'error';
+      respObj.text = (err && err.message) ? err.message : String(err);
+      saveData();
+      renderMessages(true);
+    });
+}
 </script>
 </body>
 </html>
