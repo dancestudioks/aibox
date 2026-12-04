@@ -7,7 +7,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f172a">
 <title>AIbox — Мульти-ИИ агрегатор</title>
-<link rel="preconnect" href="https://google.com">
 <style>
 :root { --p:#6d28d9; --p-hover:#5b21b6; --bg:#f1f5f9; --panel:#ffffff; --t:#0f172a; --m:#64748b; --b:#e2e8f0; }
 * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.5) transparent; }
@@ -50,8 +49,8 @@ select { background: #1e293b; color: #fff; border: 1px solid #334155; border-rad
 .bubble { padding: 12px 15px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; word-wrap: break-word; }
 .msg.user .bubble { background: var(--p); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
 .msg.ai .bubble { background: var(--panel); color: var(--t); border: 1px solid var(--b); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.resp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--b); }
-.resp-tab { background: #f1f5f9; border: 1px solid var(--b); color: var(--t); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.resp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--b); }
+.resp-tab { background: #f1f5f9; border: 1px solid var(--b); color: var(--t); border-radius: 8px; padding: 7px 8px; font-size: 12px; font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .resp-tab.active { background: var(--p); color: #fff; border-color: var(--p); }
 .resp-tab.err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .resp-tab.err.active { background: #dc2626; color: #fff; border-color: #dc2626; }
@@ -90,6 +89,9 @@ textarea#promptInput:focus { border-color: var(--p); }
   .sidebar { position: fixed; top: 54px; bottom: 0; left: -260px; transition: left 0.2s; box-shadow: 4px 0 16px rgba(0,0,0,0.15); }
   .sidebar.open { left: 0; }
 }
+@media (max-width: 520px) {
+  .resp-tabs { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 480px) {
   header { padding: 8px 10px; gap: 6px; }
   select { max-width: 165px; font-size: 12px; padding: 6px 7px; }
@@ -118,7 +120,7 @@ textarea#promptInput:focus { border-color: var(--p); }
       <optgroup label="Groq (Сверхбыстрые)">
         <option value="groq|openai/gpt-oss-120b">GPT-OSS 120B — 💡 Логика и код (Groq)</option>
         <option value="groq|openai/gpt-oss-20b">GPT-OSS 20B — ⚡ Быстрая (Groq)</option>
-        <option value="groq|qwen-qwq-32b">Qwen 2.5 32B — 💻 Для кода (Groq)</option>
+        <option value="groq|qwen-qwq-32b">Qwen QwQ 32B — 💻 Для кода (Groq)</option>
         <option value="groq|llama-3.3-70b-versatile">Llama 3.3 70B — 🧠 Универсальная (Groq)</option>
       </optgroup>
       <optgroup label="GitHub Models (GPT-4o / DeepSeek)">
@@ -175,7 +177,7 @@ textarea#promptInput:focus { border-color: var(--p); }
       <button type="button" class="icon-btn" style="color:#0f172a;border-color:#cbd5e1;" onclick="closeSettings()">✕</button>
     </h3>
     <label class="field-lbl">URL Google Apps Script Proxy (для обхода CORS)</label>
-    <input type="text" id="setProxyUrl" placeholder="https://google.com">
+    <input type="text" id="setProxyUrl" placeholder="Вставьте URL развёртывания прокси /exec">
 
     <label class="field-lbl">Яндекс Облако — API-ключ (Api-Key)</label>
     <input type="password" id="setYandexKey" placeholder="AQVN...">
@@ -208,7 +210,6 @@ textarea#promptInput:focus { border-color: var(--p); }
 </div>
 <script>
 var STORAGE_KEY = 'aibox_data_v3';
-var DEFAULT_PROXY_URL = 'https://' + '://google.com';
 
 var ALL_MODELS = [
   { key: 'yandex|aliceai-llm/latest', label: 'Алиса AI LLM — 📝 Рус. текст (Yandex)' },
@@ -598,6 +599,7 @@ function renderMessages(preserveScroll) {
           var ico = r.status === 'pending' ? '⏳ ' : (r.status === 'error' ? '⚠️ ' : '🤖 ');
           var tBtn = el('button', 'resp-tab' + (m.activeTab === rIdx ? ' active' : '') + (r.status === 'error' ? ' err' : ''), ico + r.label);
           tBtn.type = 'button';
+          tBtn.title = r.label;
           tBtn.onclick = function() {
             m.activeTab = rIdx;
             saveData();
@@ -638,13 +640,32 @@ function renderMessages(preserveScroll) {
     requestAnimationFrame(function() { box.scrollTop = box.scrollHeight; });
   }
 }
-
 function getProxyUrl() {
   var u = (appData.settings && appData.settings.proxyUrl) ? appData.settings.proxyUrl.trim() : '';
-  return u || DEFAULT_PROXY_URL;
+  return u;
+}
+
+function sendViaProxy(proxyBase, serialized, usePost, signal) {
+  if (usePost) {
+    return fetch(proxyBase, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: serialized,
+      signal: signal
+    });
+  }
+  return fetch(proxyBase + '?q=' + encodeURIComponent(serialized), {
+    method: 'GET',
+    signal: signal
+  });
 }
 
 function proxyFetchJson(targetUrl, options, timeoutMs) {
+  var proxyBase = getProxyUrl();
+  if (!proxyBase) {
+    return Promise.reject(new Error('Укажите URL Google Apps Script Proxy в ⚙️ Ключи'));
+  }
+
   timeoutMs = timeoutMs || 75000;
   var payloadObj = {
     url: targetUrl,
@@ -653,35 +674,29 @@ function proxyFetchJson(targetUrl, options, timeoutMs) {
     body: (options && options.body) || ''
   };
   var serialized = JSON.stringify(payloadObj);
-  var proxyBase = getProxyUrl();
 
   var controller = new AbortController();
   var timer = setTimeout(function() { controller.abort(); }, timeoutMs);
+  var preferPost = serialized.length >= 1400;
 
-  var fetchPromise;
-  if (serialized.length < 1400) {
-    fetchPromise = fetch(proxyBase + '?q=' + encodeURIComponent(serialized), {
-      method: 'GET',
-      signal: controller.signal
-    });
-  } else {
-    fetchPromise = fetch(proxyBase, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: serialized,
-      signal: controller.signal
-    });
-  }
-
-  return fetchPromise
+  return sendViaProxy(proxyBase, serialized, preferPost, controller.signal)
     .then(function(r) { return r.text(); })
     .then(function(txt) {
+      if (preferPost && String(txt).trim() === 'OK' && serialized.length < 7500) {
+        return sendViaProxy(proxyBase, serialized, false, controller.signal).then(function(r2) { return r2.text(); });
+      }
+      return txt;
+    })
+    .then(function(txt) {
       clearTimeout(timer);
+      if (String(txt).trim() === 'OK') {
+        throw new Error('Прокси вернул "OK" вместо JSON. Обновите развёртывание Code.gs (Новая версия) или проверьте URL прокси в ⚙️ Ключи.');
+      }
       var outer;
       try {
         outer = JSON.parse(txt);
       } catch (e) {
-        throw new Error('Неожиданный ответ прокси: ' + txt.slice(0, 120));
+        throw new Error('Неожиданный ответ прокси: ' + String(txt).slice(0, 140));
       }
       return outer;
     })
@@ -694,8 +709,8 @@ function proxyFetchJson(targetUrl, options, timeoutMs) {
 
 function fetchLiveWebContext(query) {
   var q = String(query || '').trim().slice(0, 180);
-  if (!q) return Promise.resolve('');
   var proxyBase = getProxyUrl();
+  if (!q || !proxyBase) return Promise.resolve('');
   return fetch(proxyBase + '?search=' + encodeURIComponent(q))
     .then(function(r) { return r.json(); })
     .then(function(d) {
@@ -734,17 +749,19 @@ function buildSystemPrompt(webContext) {
   return base;
 }
 
+function makeEndpoint(hostParts, pathStr) {
+  return String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47) + hostParts.join('.') + pathStr;
+}
 function callAIProvider(provider, modelId, historyMsgs, webContext) {
   var s = appData.settings || {};
   var sysPrompt = buildSystemPrompt(webContext);
 
-  var P = ['ht', 'tps://'].join('');
-  var URL_GROQ = P + ['://groq.com', 'openai', 'v1', 'chat', 'completions'].join('/');
-  var URL_GITHUB = P + ['models.github.ai', 'inference', 'chat', 'completions'].join('/');
-  var URL_MISTRAL = P + ['api.mistral.ai', 'v1', 'chat', 'completions'].join('/');
-  var URL_OPENROUTER = P + ['openrouter.ai', 'api', 'v1', 'chat', 'completions'].join('/');
-  var URL_YANDEX = P + ['llm.api.cloud.yandex.net', 'foundationModels', 'v1', 'completion'].join('/');
-  var URL_GEMINI = P + ['://googleapis.com', 'v1beta', 'models', modelId + ':generateContent?key=' + encodeURIComponent(s.geminiKey || '')].join('/');
+  var URL_GROQ = makeEndpoint(['api', 'groq', 'com'], '/openai/v1/chat/completions');
+  var URL_GITHUB = makeEndpoint(['models', 'github', 'ai'], '/inference/chat/completions');
+  var URL_MISTRAL = makeEndpoint(['api', 'mistral', 'ai'], '/v1/chat/completions');
+  var URL_OPENROUTER = makeEndpoint(['openrouter', 'ai'], '/api/v1/chat/completions');
+  var URL_YANDEX = makeEndpoint(['llm', 'api', 'cloud', 'yandex', 'net'], '/foundationModels/v1/completion');
+  var URL_GEMINI = makeEndpoint(['generativelanguage', 'googleapis', 'com'], '/v1beta/models/' + modelId + ':generateContent?key=' + encodeURIComponent(s.geminiKey || ''));
 
   var cleanMsgs = historyMsgs.map(function(m) {
     if (m.role === 'user') {
