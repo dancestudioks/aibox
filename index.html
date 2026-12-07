@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v3.3 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.0 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -39,6 +39,13 @@ header {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-right: 4px;
+}
+.mode-hint-bar {
+  background: #0f172a;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 14px;
+  font-size: 12.5px;
+  color: #cbd5e1;
 }
 select, input[type="text"], input[type="password"], textarea {
   background: #0f172a;
@@ -122,7 +129,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .resp-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .resp-tab.err { border-color: var(--err); color: #fca5a5; }
 .resp-tab.warn { border-color: var(--warn); color: #fcd34d; }
-.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
 .compare-col { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .resp-body { font-size: 14.5px; line-height: 1.55; word-break: break-word; }
 .resp-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
@@ -153,7 +160,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v3.3</span>
+    <span class="brand">AIbox v4.0</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -179,6 +186,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     <button type="button" class="btn-sm" id="openSettingsBtn">⚙️ Ключи и модели</button>
   </header>
+
+  <div class="mode-hint-bar" id="modeHintBar"></div>
 
   <div class="main-body">
     <aside class="sidebar" id="sidebar">
@@ -241,8 +250,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
         <input type="password" id="keyGroq" style="width:100%;margin-top:3px;">
       </div>
       <div>
+        <label style="font-size:12.5px;color:var(--muted);">Cohere Trial API Key</label>
+        <input type="password" id="keyCohere" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
         <label style="font-size:12.5px;color:var(--muted);">Google AI Studio Key (AIza...)</label>
         <input type="password" id="keyGemini" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
+        <label style="font-size:12.5px;color:var(--muted);">OpenRouter API Key (sk-or-...)</label>
+        <input type="password" id="keyOpenrouter" style="width:100%;margin-top:3px;">
       </div>
       <div>
         <label style="font-size:12.5px;color:var(--muted);">Yandex Cloud API Key</label>
@@ -253,16 +270,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
         <input type="text" id="yandexFolderInp" style="width:100%;margin-top:3px;">
       </div>
       <div>
-        <label style="font-size:12.5px;color:var(--muted);">OpenRouter API Key (sk-or-...)</label>
-        <input type="password" id="keyOpenrouter" style="width:100%;margin-top:3px;">
-      </div>
-      <div>
         <label style="font-size:12.5px;color:var(--muted);">Mistral AI API Key</label>
         <input type="password" id="keyMistral" style="width:100%;margin-top:3px;">
-      </div>
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">GitHub Models PAT (ghp_...)</label>
-        <input type="password" id="keyGithub" style="width:100%;margin-top:3px;">
       </div>
       <div>
         <label style="font-size:12.5px;color:var(--muted);">Локальный URL (Ollama / LM Studio)</label>
@@ -283,18 +292,18 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 </div>
 
 <script>
-var STORAGE_CHATS_KEY = 'aibox_v3_chats';
-var STORAGE_PREFS_KEY = 'aibox_v3_prefs';
-var STORAGE_KEYS_LOCAL = 'aibox_v3_keys_local';
-var STORAGE_KEYS_SESSION = 'aibox_v3_keys_session';
+var STORAGE_CHATS_KEY = 'aibox_v4_chats';
+var STORAGE_PREFS_KEY = 'aibox_v4_prefs';
+var STORAGE_KEYS_LOCAL = 'aibox_v4_keys_local';
+var STORAGE_KEYS_SESSION = 'aibox_v4_keys_session';
 
 var MODEL_REGISTRY = [
   { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'command-r-plus-08-2024', provider: 'cohere', label: 'Cohere • Command R+ (Free)', billing: 'free', maxChars: 32000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • DeepSeek R1 (Free)', billing: 'free', maxChars: 24000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'openai/gpt-4o-mini', provider: 'github', label: 'GitHub Models • GPT-4o mini', billing: 'free', maxChars: 24000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'llama3.2', provider: 'local', label: 'Ollama • Локальная модель', billing: 'local', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' }
 ];
 
@@ -312,15 +321,15 @@ var appState = {
     proxyUrl: '',
     localUrl: 'http://localhost:11434/v1/chat/completions',
     yandexFolder: '',
-    enabledModelIds: ['llama-3.1-8b-instant', 'gemma-3-27b-it', 'yandexgpt-lite']
+    enabledModelIds: ['llama-3.1-8b-instant', 'command-r-plus-08-2024', 'gemma-3-27b-it', 'yandexgpt-lite']
   },
   keys: {
     proxySecret: '',
     groq: '',
+    cohere: '',
     gemini: '',
     mistral: '',
     openrouter: '',
-    github: '',
     yandex: ''
   }
 };
@@ -341,8 +350,7 @@ function loadStateFromStorage() {
   try {
     var rawPrefs = localStorage.getItem(STORAGE_PREFS_KEY);
     if (rawPrefs) {
-      var p = JSON.parse(rawPrefs);
-      Object.assign(appState.prefs, p);
+      Object.assign(appState.prefs, JSON.parse(rawPrefs));
     }
   } catch (e) {}
 
@@ -652,50 +660,6 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
   var built = buildProviderHistory(chatMessages, modelObj.id, modelObj.maxChars || 16000, continueFromRespKey);
   var turns = built.turns;
   var warnings = built.wasTrimmed ? ['История диалога была сокращена под лимит контекста модели'] : [];
-  if (prov === 'github') {
-    var ghKey = appState.keys.github || '';
-    if (!ghKey) {
-      var noGhErr = new Error('Не указан GitHub Models PAT');
-      noGhErr.code = 'AUTH_ERROR';
-      return Promise.reject(noGhErr);
-    }
-    var ghMsgs = [{ role: 'system', content: sysPrompt }].concat(turns.map(function(t) {
-      return { role: t.role, content: t.content };
-    }));
-    var ghModel = 'openai/' + String(modelObj.id || 'gpt-4o-mini').replace(/^openai\//, '');
-    return fetch('https://' + ['models', 'github', 'ai'].join('.') + '/inference/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': 'Bearer ' + ghKey
-      },
-      signal: abortSignal,
-      body: JSON.stringify({ model: ghModel, messages: ghMsgs, temperature: 0.3 })
-    }).then(function(r) {
-      if (!r.ok) return r.text().then(function(t) { throw classifyHttpError(r.status, t, ''); });
-      return r.json();
-    }).then(function(data) {
-      var choice = data.choices && data.choices[0];
-      var text = validateAnswerText(choice && choice.message && choice.message.content);
-      var fReason = (choice && choice.finish_reason === 'length') ? 'length' : 'stop';
-      if (fReason === 'length') warnings.push('Ответ обрезан по лимиту длины');
-      modelObj.status = 'ok';
-      modelObj.lastError = '';
-      return {
-        text: text,
-        providerId: prov,
-        modelId: modelObj.id,
-        finishReason: fReason,
-        usage: {
-          inputTokens: (data.usage && data.usage.prompt_tokens) || null,
-          outputTokens: (data.usage && data.usage.completion_tokens) || null
-        },
-        requestId: data.id || null,
-        warnings: warnings
-      };
-    });
-  }
 
   if (prov === 'local') {
     var localUrl = String(appState.prefs.localUrl || 'http://localhost:11434/v1/chat/completions').trim();
@@ -878,19 +842,10 @@ var MODE_HINTS = {
 
 function updateModeHintBar() {
   var sel = document.getElementById('sendModeSelect');
-  var header = document.querySelector('header');
-  if (!sel || !header) return;
-
-  var hintBar = document.getElementById('modeHintBar');
-  if (!hintBar) {
-    hintBar = document.createElement('div');
-    hintBar.id = 'modeHintBar';
-    hintBar.style.cssText = 'background:#0f172a;border-bottom:1px solid var(--border);padding:6px 14px;font-size:12.5px;color:#cbd5e1;';
-    header.parentNode.insertBefore(hintBar, header.nextSibling);
-  }
-
-  var val = sel.value || 'economy';
-  hintBar.textContent = MODE_HINTS[val] || '';
+  var bar = document.getElementById('modeHintBar');
+  if (!sel || !bar) return;
+  var val = sel.value || 'compare';
+  bar.textContent = MODE_HINTS[val] || '';
   sel.title = MODE_HINTS[val] || '';
 }
 
@@ -1259,9 +1214,9 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v3.3 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.0 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
-      '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом.<br>' +
+      '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
     box.appendChild(empty);
     return;
@@ -1476,10 +1431,10 @@ function renderSettingsModal() {
   document.getElementById('setProxySecret').value = appState.keys.proxySecret || '';
   document.getElementById('persistKeysChk').checked = !!appState.prefs.persistKeys;
   document.getElementById('keyGroq').value = appState.keys.groq || '';
+  document.getElementById('keyCohere').value = appState.keys.cohere || '';
   document.getElementById('keyGemini').value = appState.keys.gemini || '';
   document.getElementById('keyMistral').value = appState.keys.mistral || '';
   document.getElementById('keyOpenrouter').value = appState.keys.openrouter || '';
-  document.getElementById('keyGithub').value = appState.keys.github || '';
   document.getElementById('keyYandex').value = appState.keys.yandex || '';
   document.getElementById('yandexFolderInp').value = appState.prefs.yandexFolder || '';
   document.getElementById('localUrlInp').value = appState.prefs.localUrl || 'http://localhost:11434/v1/chat/completions';
@@ -1569,10 +1524,10 @@ function bindEvents() {
     appState.keys.proxySecret = document.getElementById('setProxySecret').value.trim();
     appState.prefs.persistKeys = document.getElementById('persistKeysChk').checked;
     appState.keys.groq = document.getElementById('keyGroq').value.trim();
+    appState.keys.cohere = document.getElementById('keyCohere').value.trim();
     appState.keys.gemini = document.getElementById('keyGemini').value.trim();
     appState.keys.mistral = document.getElementById('keyMistral').value.trim();
     appState.keys.openrouter = document.getElementById('keyOpenrouter').value.trim();
-    appState.keys.github = document.getElementById('keyGithub').value.trim();
     appState.keys.yandex = document.getElementById('keyYandex').value.trim();
     appState.prefs.yandexFolder = document.getElementById('yandexFolderInp').value.trim();
     appState.prefs.localUrl = document.getElementById('localUrlInp').value.trim();
@@ -1596,7 +1551,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-3.3',
+      version: 'AIbox-4.0',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
@@ -1638,50 +1593,6 @@ updateModeHintBar();
 bindEvents();
 renderChatList();
 renderMessages(false);
-(function registerCohereProvider() {
-  MODEL_REGISTRY = MODEL_REGISTRY.filter(function(m) { return m.provider !== 'github' && m.provider !== 'cerebras'; });
-  if (!MODEL_REGISTRY.some(function(m) { return m.provider === 'cohere'; })) {
-    MODEL_REGISTRY.splice(1, 0, {
-      id: 'command-r-plus-08-2024',
-      provider: 'cohere',
-      label: 'Cohere • Command R+ (Free)',
-      billing: 'free',
-      maxChars: 32000,
-      enabled: true,
-      status: 'untested',
-      pauseUntil: 0,
-      lastError: ''
-    });
-  }
-  MODEL_REGISTRY.forEach(function(m) {
-    m.enabled = appState.prefs.enabledModelIds.indexOf(m.id) !== -1;
-  });
-
-  var ghInp = document.getElementById('keyGithub') || document.getElementById('keyCerebras');
-  if (ghInp && ghInp.parentNode) {
-    var lbl = ghInp.parentNode.querySelector('label');
-    if (lbl) lbl.textContent = 'Cohere Trial API Key';
-    ghInp.id = 'keyCohere';
-    ghInp.placeholder = 'Вставьте ключ из cohere.com';
-  }
-
-  var origRenderModal = renderSettingsModal;
-  renderSettingsModal = function() {
-    origRenderModal();
-    var cInp = document.getElementById('keyCohere');
-    if (cInp) cInp.value = appState.keys.cohere || '';
-  };
-
-  var origSaveBtn = document.getElementById('saveSettingsBtn');
-  if (origSaveBtn) {
-    var prevOnclick = origSaveBtn.onclick;
-    origSaveBtn.onclick = function() {
-      var cInp = document.getElementById('keyCohere');
-      if (cInp) appState.keys.cohere = cInp.value.trim();
-      prevOnclick();
-    };
-  }
-})();
 </script>
 </body>
 </html>
