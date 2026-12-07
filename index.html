@@ -1522,18 +1522,16 @@ bindEvents();
 renderChatList();
 renderMessages(false);
 (function upgradeAIboxKeyboardAndModels() {
-  // 1. Обновляем модели в реестре (Gemini 2.0 Flash + YandexGPT в free)
   MODEL_REGISTRY.forEach(function(m) {
     if (m.provider === 'gemini') {
-      m.id = 'gemini-2.0-flash';
-      m.label = 'Gemini 2.0 Flash';
+      m.id = 'gemini-3.8-flash';
+      m.label = 'Gemini 3.8 Flash';
     }
     if (m.provider === 'yandex') {
       m.billing = 'free';
     }
   });
 
-  // 2. Детектор и конвертер случайной английской раскладки QWERTY -> ЙЦУКЕН
   var qwertyMap = {
     'q':'й','w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',
     'a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж','\'':'э',
@@ -1546,11 +1544,9 @@ renderMessages(false);
   function convertWrongLayoutIfNeeded(text) {
     var s = String(text || '').trim();
     if (s.length < 4) return s;
-    // Если уже есть кириллица или это похоже на код/URL — не трогаем
     if (/[а-яА-ЯёЁ]/.test(s)) return s;
     if (/https?:\/\/|[{}()=<>]|function\s|var\s|const\s|let\s|import\s/.test(s)) return s;
 
-    // Признаки случайной русской раскладки: точка с запятой/запятая/кавычка внутри слова или отсутствие нормальных английских гласных
     var words = s.split(/\s+/);
     var suspicious = 0;
     words.forEach(function(w) {
@@ -1558,7 +1554,7 @@ renderMessages(false);
       else if (/^[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ;,'\.\[\]]{4,}$/.test(w)) suspicious += 1;
     });
 
-    if (suspicious >= 2) {
+    if (suspicious >= 1) {
       var converted = '';
       for (var i = 0; i < s.length; i++) {
         var ch = s.charAt(i);
@@ -1570,7 +1566,6 @@ renderMessages(false);
     return s;
   }
 
-  // 3. Оборачиваем sendPromptMessage: исправляем раскладку и снимаем лимит 3 моделей в сравнении
   var origSend = sendPromptMessage;
   sendPromptMessage = function(continueFromRespKey) {
     if (!continueFromRespKey) {
@@ -1580,13 +1575,6 @@ renderMessages(false);
       }
     }
     origSend(continueFromRespKey);
-  };
-
-  // Переопределяем getEligibleModels так, чтобы в режиме compare брались все отмеченные модели
-  var origGetEligible = getEligibleModels;
-  getEligibleModels = function(mode) {
-    var list = origGetEligible(mode);
-    return list;
   };
 })();
 </script>
