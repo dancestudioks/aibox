@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v3.0 — Мульти-ИИ агрегатор</title>
+<title>AIbox v3.3 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -153,7 +153,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v3.0</span>
+    <span class="brand">AIbox v3.3</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -161,8 +161,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
       <option value="verify">🔍 Проверка (Генератор + Критик)</option>
       <option value="local">🏠 Локальный сервер (Ollama)</option>
     </select>
-
-    <select id="singleModelSelect" class="hidden" aria-label="Выбор модели"></select>
 
     <label class="chk-pill" title="Запретить вызов платных или неподтверждённых моделей">
       <input type="checkbox" id="freeOnlyChk" checked>
@@ -174,8 +172,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
       <span>🌐 Поиск</span>
     </label>
 
-    <label class="chk-pill" title="Отображать ответы рядом в 2 колонки">
-      <input type="checkbox" id="sideBySideChk">
+    <label class="chk-pill" title="Отображать ответы рядом в колонки">
+      <input type="checkbox" id="sideBySideChk" checked>
       <span>🪟 Рядом</span>
     </label>
 
@@ -243,24 +241,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
         <input type="password" id="keyGroq" style="width:100%;margin-top:3px;">
       </div>
       <div>
-        <label style="font-size:12.5px;color:var(--muted);">Google Gemini API Key (AIza...)</label>
+        <label style="font-size:12.5px;color:var(--muted);">Google AI Studio Key (AIza...)</label>
         <input type="password" id="keyGemini" style="width:100%;margin-top:3px;">
-      </div>
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">Mistral AI API Key</label>
-        <input type="password" id="keyMistral" style="width:100%;margin-top:3px;">
-      </div>
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">OpenRouter API Key (sk-or-...)</label>
-        <input type="password" id="keyOpenrouter" style="width:100%;margin-top:3px;">
-      </div>
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">GitHub Models PAT (ghp_...)</label>
-        <input type="password" id="keyGithub" style="width:100%;margin-top:3px;">
-      </div>
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">Локальный URL (Ollama / LM Studio)</label>
-        <input type="text" id="localUrlInp" style="width:100%;margin-top:3px;" value="http://localhost:11434/v1/chat/completions">
       </div>
       <div>
         <label style="font-size:12.5px;color:var(--muted);">Yandex Cloud API Key</label>
@@ -269,6 +251,22 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
       <div>
         <label style="font-size:12.5px;color:var(--muted);">Yandex Folder ID</label>
         <input type="text" id="yandexFolderInp" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
+        <label style="font-size:12.5px;color:var(--muted);">OpenRouter API Key (sk-or-...)</label>
+        <input type="password" id="keyOpenrouter" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
+        <label style="font-size:12.5px;color:var(--muted);">Mistral AI API Key</label>
+        <input type="password" id="keyMistral" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
+        <label style="font-size:12.5px;color:var(--muted);">GitHub Models PAT (ghp_...)</label>
+        <input type="password" id="keyGithub" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
+        <label style="font-size:12.5px;color:var(--muted);">Локальный URL (Ollama / LM Studio)</label>
+        <input type="text" id="localUrlInp" style="width:100%;margin-top:3px;" value="http://localhost:11434/v1/chat/completions">
       </div>
     </div>
 
@@ -291,12 +289,12 @@ var STORAGE_KEYS_LOCAL = 'aibox_v3_keys_local';
 var STORAGE_KEYS_SESSION = 'aibox_v3_keys_session';
 
 var MODEL_REGISTRY = [
-  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama 3.1 8B Instant', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'gemini-3.5-flash-lite', provider: 'gemini', label: 'Gemini 3.5 Flash-Lite', billing: 'free', maxChars: 60000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'openrouter/auto', provider: 'openrouter', label: 'OpenRouter • Auto Free', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'gpt-4o-mini', provider: 'github', label: 'GitHub Models • GPT-4o mini', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • DeepSeek R1 (Free)', billing: 'free', maxChars: 24000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'trial', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'openai/gpt-4o-mini', provider: 'github', label: 'GitHub Models • GPT-4o mini', billing: 'free', maxChars: 24000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'llama3.2', provider: 'local', label: 'Ollama • Локальная модель', billing: 'local', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' }
 ];
 
@@ -306,15 +304,15 @@ var appState = {
   attachments: [],
   activeControllers: {},
   prefs: {
-    sendMode: 'economy',
+    sendMode: 'compare',
     freeOnly: true,
     webSearch: false,
-    sideBySide: false,
+    sideBySide: true,
     persistKeys: false,
     proxyUrl: '',
     localUrl: 'http://localhost:11434/v1/chat/completions',
     yandexFolder: '',
-        enabledModelIds: ['llama-3.1-8b-instant', 'gemini-3.5-flash-lite', 'openrouter/auto', 'gpt-4o-mini', 'yandexgpt-lite']
+    enabledModelIds: ['llama-3.1-8b-instant', 'gemma-3-27b-it', 'yandexgpt-lite']
   },
   keys: {
     proxySecret: '',
@@ -481,6 +479,41 @@ function handleFilesSelected(fileList) {
     reader.readAsText(file);
   });
 }
+
+var QWERTY_TO_RU = {
+  'q':'й','w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',
+  'a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж','\'':'э',
+  'z':'я','x':'ч','c':'с','v':'м','b':'и','n':'т','m':'ь',',':'б','.':'ю',
+  'Q':'Й','W':'Ц','E':'У','R':'К','T':'Е','Y':'Н','U':'Г','I':'Ш','O':'Щ','P':'З','{':'Х','}':'Ъ',
+  'A':'Ф','S':'Ы','D':'В','F':'А','G':'П','H':'Р','J':'О','K':'Л','L':'Д',':':'Ж','"':'Э',
+  'Z':'Я','X':'Ч','C':'С','V':'М','B':'И','N':'Т','M':'Ь','<':'Б','>':'Ю'
+};
+
+function convertWrongLayoutIfNeeded(text) {
+  var s = String(text || '').trim();
+  if (s.length < 4) return s;
+  if (/[а-яА-ЯёЁ]/.test(s)) return s;
+  if (/https?:\/\/|[{}()=<>]|function\s|var\s|const\s|let\s|import\s/.test(s)) return s;
+
+  var words = s.split(/\s+/);
+  var suspicious = 0;
+  words.forEach(function(w) {
+    if (/[a-zA-Z][;,'\.\[\]][a-zA-Z]/.test(w)) suspicious += 2;
+    else if (/^[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ;,'\.\[\]]{4,}$/.test(w)) suspicious += 1;
+  });
+
+  if (suspicious >= 1) {
+    var converted = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      converted += QWERTY_TO_RU[ch] || ch;
+    }
+    showToast('⌨️ Исправлена раскладка: «' + converted + '»');
+    return converted;
+  }
+  return s;
+}
+
 function validateAnswerText(answer) {
   if (typeof answer !== 'string') {
     var errFmt = new Error('Провайдер вернул неожиданный формат ответа');
@@ -671,13 +704,20 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
     var contents = turns.map(function(t) {
       return { role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.content }] };
     });
-    payloadObj = {
-      systemInstruction: { parts: [{ text: sysPrompt }] },
-      contents: contents,
-      generationConfig: { temperature: 0.3 }
-    };
-    if (appState.prefs.webSearch) {
-      payloadObj.tools = [{ googleSearch: {} }];
+    if (modelObj.id.indexOf('gemma') !== -1) {
+      if (contents.length > 0 && contents[0].parts && contents[0].parts[0]) {
+        contents[0].parts[0].text = sysPrompt + '\n\n' + contents[0].parts[0].text;
+      }
+      payloadObj = { contents: contents, generationConfig: { temperature: 0.3 } };
+    } else {
+      payloadObj = {
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents: contents,
+        generationConfig: { temperature: 0.3 }
+      };
+      if (appState.prefs.webSearch) {
+        payloadObj.tools = [{ googleSearch: {} }];
+      }
     }
   } else if (prov === 'yandex') {
     var yMsgs = [{ role: 'system', text: sysPrompt }].concat(turns.map(function(t) {
@@ -724,7 +764,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
 
       if (prov === 'gemini') {
         var cand = parsed.candidates && parsed.candidates[0];
-        if (!cand) throw classifyHttpError(403, JSON.stringify({ error: { message: 'Ответ заблокирован фильтрами безопасности Gemini' } }), '');
+        if (!cand) throw classifyHttpError(403, JSON.stringify({ error: { message: 'Ответ заблокирован фильтрами безопасности Google' } }), '');
         var parts = (cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
         rawText = parts.map(function(pt) { return pt.text || ''; }).join('');
         if (cand.finishReason === 'MAX_TOKENS') finishReason = 'length';
@@ -785,6 +825,31 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
       throw err;
     });
 }
+var MODE_HINTS = {
+  economy: '⚡ Экономный: тратит квоту только ОДНОЙ рабочей бесплатной модели; при сбое или лимите автоматически переключается на резерв.',
+  compare: '⚖️ Сравнение: отправляет вопрос ОДНОВРЕМЕННО во все отмеченные галочками модели, чтобы сравнить их ответы рядом.',
+  verify: '🔍 Проверка: 1-я модель готовит решение/код, а 2-я автоматически проверяет его на ошибки и баги (расходует 2 запроса).',
+  local: '🏠 Локальный сервер: отправляет запрос только на ваш ПК (Ollama / LM Studio) без выхода в облака и без лимитов.'
+};
+
+function updateModeHintBar() {
+  var sel = document.getElementById('sendModeSelect');
+  var header = document.querySelector('header');
+  if (!sel || !header) return;
+
+  var hintBar = document.getElementById('modeHintBar');
+  if (!hintBar) {
+    hintBar = document.createElement('div');
+    hintBar.id = 'modeHintBar';
+    hintBar.style.cssText = 'background:#0f172a;border-bottom:1px solid var(--border);padding:6px 14px;font-size:12.5px;color:#cbd5e1;';
+    header.parentNode.insertBefore(hintBar, header.nextSibling);
+  }
+
+  var val = sel.value || 'economy';
+  hintBar.textContent = MODE_HINTS[val] || '';
+  sel.title = MODE_HINTS[val] || '';
+}
+
 function getEligibleModels(mode) {
   var now = Date.now();
   var freeOnly = !!appState.prefs.freeOnly;
@@ -801,10 +866,13 @@ function getEligibleModels(mode) {
 
 function sendPromptMessage(continueFromRespKey) {
   var inp = document.getElementById('promptInput');
-  var rawText = continueFromRespKey ? 'Продолжи свой предыдущий ответ с того места, где он остановился.' : String(inp.value || '').trim();
+  var rawText = continueFromRespKey
+    ? 'Продолжи свой предыдущий ответ с того места, где он остановился.'
+    : convertWrongLayoutIfNeeded(inp.value);
+
   if (!rawText && !appState.attachments.length && !continueFromRespKey) return;
 
-  var mode = appState.prefs.sendMode || 'economy';
+  var mode = appState.prefs.sendMode || 'compare';
   var eligible = getEligibleModels(mode);
 
   if (!eligible.length) {
@@ -1146,8 +1214,11 @@ function renderMessages(preserveScroll) {
   var chat = getActiveChat();
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
-    empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:420px;';
-    empty.innerHTML = '<h3>AIbox v3.0 готов к работе</h3><p style="font-size:13.5px;">Режим «⚡ Экономный» бережёт бесплатные квоты и сам переключается на резерв при сбое. Включите «🛡️ Без платных» для защиты от расходов.</p>';
+    empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
+    empty.innerHTML = '<h3>AIbox v3.3 готов к работе</h3>' +
+      '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
+      '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом.<br>' +
+      '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
     box.appendChild(empty);
     return;
   }
@@ -1425,6 +1496,7 @@ function bindEvents() {
 
   document.getElementById('sendModeSelect').onchange = function(ev) {
     appState.prefs.sendMode = ev.target.value;
+    updateModeHintBar();
     savePrefsAndKeys();
   };
   document.getElementById('freeOnlyChk').onchange = function(ev) {
@@ -1480,7 +1552,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-3.0',
+      version: 'AIbox-3.3',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
@@ -1514,69 +1586,14 @@ function bindEvents() {
 }
 
 loadStateFromStorage();
-document.getElementById('sendModeSelect').value = appState.prefs.sendMode || 'economy';
+document.getElementById('sendModeSelect').value = appState.prefs.sendMode || 'compare';
 document.getElementById('freeOnlyChk').checked = !!appState.prefs.freeOnly;
 document.getElementById('webSearchChk').checked = !!appState.prefs.webSearch;
 document.getElementById('sideBySideChk').checked = !!appState.prefs.sideBySide;
+updateModeHintBar();
 bindEvents();
 renderChatList();
 renderMessages(false);
-(function upgradeAIboxKeyboardAndModels() {
-  MODEL_REGISTRY.forEach(function(m) {
-    if (m.provider === 'gemini') {
-      m.id = 'gemini-3.8-flash';
-      m.label = 'Gemini 3.8 Flash';
-    }
-    if (m.provider === 'yandex') {
-      m.billing = 'free';
-    }
-  });
-
-  var qwertyMap = {
-    'q':'й','w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',
-    'a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж','\'':'э',
-    'z':'я','x':'ч','c':'с','v':'м','b':'и','n':'т','m':'ь',',':'б','.':'ю',
-    'Q':'Й','W':'Ц','E':'У','R':'К','T':'Е','Y':'Н','U':'Г','I':'Ш','O':'Щ','P':'З','{':'Х','}':'Ъ',
-    'A':'Ф','S':'Ы','D':'В','F':'А','G':'П','H':'Р','J':'О','K':'Л','L':'Д',':':'Ж','"':'Э',
-    'Z':'Я','X':'Ч','C':'С','V':'М','B':'И','N':'Т','M':'Ь','<':'Б','>':'Ю'
-  };
-
-  function convertWrongLayoutIfNeeded(text) {
-    var s = String(text || '').trim();
-    if (s.length < 4) return s;
-    if (/[а-яА-ЯёЁ]/.test(s)) return s;
-    if (/https?:\/\/|[{}()=<>]|function\s|var\s|const\s|let\s|import\s/.test(s)) return s;
-
-    var words = s.split(/\s+/);
-    var suspicious = 0;
-    words.forEach(function(w) {
-      if (/[a-zA-Z][;,'\.\[\]][a-zA-Z]/.test(w)) suspicious += 2;
-      else if (/^[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ;,'\.\[\]]{4,}$/.test(w)) suspicious += 1;
-    });
-
-    if (suspicious >= 1) {
-      var converted = '';
-      for (var i = 0; i < s.length; i++) {
-        var ch = s.charAt(i);
-        converted += qwertyMap[ch] || ch;
-      }
-      showToast('⌨️ Исправлена раскладка: «' + converted + '»');
-      return converted;
-    }
-    return s;
-  }
-
-  var origSend = sendPromptMessage;
-  sendPromptMessage = function(continueFromRespKey) {
-    if (!continueFromRespKey) {
-      var inp = document.getElementById('promptInput');
-      if (inp && inp.value) {
-        inp.value = convertWrongLayoutIfNeeded(inp.value);
-      }
-    }
-    origSend(continueFromRespKey);
-  };
-})();
 </script>
 </body>
 </html>
