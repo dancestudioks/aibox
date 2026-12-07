@@ -1638,6 +1638,50 @@ updateModeHintBar();
 bindEvents();
 renderChatList();
 renderMessages(false);
+(function registerCohereProvider() {
+  MODEL_REGISTRY = MODEL_REGISTRY.filter(function(m) { return m.provider !== 'github' && m.provider !== 'cerebras'; });
+  if (!MODEL_REGISTRY.some(function(m) { return m.provider === 'cohere'; })) {
+    MODEL_REGISTRY.splice(1, 0, {
+      id: 'command-r-plus-08-2024',
+      provider: 'cohere',
+      label: 'Cohere • Command R+ (Free)',
+      billing: 'free',
+      maxChars: 32000,
+      enabled: true,
+      status: 'untested',
+      pauseUntil: 0,
+      lastError: ''
+    });
+  }
+  MODEL_REGISTRY.forEach(function(m) {
+    m.enabled = appState.prefs.enabledModelIds.indexOf(m.id) !== -1;
+  });
+
+  var ghInp = document.getElementById('keyGithub') || document.getElementById('keyCerebras');
+  if (ghInp && ghInp.parentNode) {
+    var lbl = ghInp.parentNode.querySelector('label');
+    if (lbl) lbl.textContent = 'Cohere Trial API Key';
+    ghInp.id = 'keyCohere';
+    ghInp.placeholder = 'Вставьте ключ из cohere.com';
+  }
+
+  var origRenderModal = renderSettingsModal;
+  renderSettingsModal = function() {
+    origRenderModal();
+    var cInp = document.getElementById('keyCohere');
+    if (cInp) cInp.value = appState.keys.cohere || '';
+  };
+
+  var origSaveBtn = document.getElementById('saveSettingsBtn');
+  if (origSaveBtn) {
+    var prevOnclick = origSaveBtn.onclick;
+    origSaveBtn.onclick = function() {
+      var cInp = document.getElementById('keyCohere');
+      if (cInp) appState.keys.cohere = cInp.value.trim();
+      prevOnclick();
+    };
+  }
+})();
 </script>
 </body>
 </html>
