@@ -652,6 +652,50 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
   var built = buildProviderHistory(chatMessages, modelObj.id, modelObj.maxChars || 16000, continueFromRespKey);
   var turns = built.turns;
   var warnings = built.wasTrimmed ? ['История диалога была сокращена под лимит контекста модели'] : [];
+  if (prov === 'github') {
+    var ghKey = appState.keys.github || '';
+    if (!ghKey) {
+      var noGhErr = new Error('Не указан GitHub Models PAT');
+      noGhErr.code = 'AUTH_ERROR';
+      return Promise.reject(noGhErr);
+    }
+    var ghMsgs = [{ role: 'system', content: sysPrompt }].concat(turns.map(function(t) {
+      return { role: t.role, content: t.content };
+    }));
+    var ghModel = 'openai/' + String(modelObj.id || 'gpt-4o-mini').replace(/^openai\//, '');
+    return fetch('https://' + ['models', 'github', 'ai'].join('.') + '/inference/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer ' + ghKey
+      },
+      signal: abortSignal,
+      body: JSON.stringify({ model: ghModel, messages: ghMsgs, temperature: 0.3 })
+    }).then(function(r) {
+      if (!r.ok) return r.text().then(function(t) { throw classifyHttpError(r.status, t, ''); });
+      return r.json();
+    }).then(function(data) {
+      var choice = data.choices && data.choices[0];
+      var text = validateAnswerText(choice && choice.message && choice.message.content);
+      var fReason = (choice && choice.finish_reason === 'length') ? 'length' : 'stop';
+      if (fReason === 'length') warnings.push('Ответ обрезан по лимиту длины');
+      modelObj.status = 'ok';
+      modelObj.lastError = '';
+      return {
+        text: text,
+        providerId: prov,
+        modelId: modelObj.id,
+        finishReason: fReason,
+        usage: {
+          inputTokens: (data.usage && data.usage.prompt_tokens) || null,
+          outputTokens: (data.usage && data.usage.completion_tokens) || null
+        },
+        requestId: data.id || null,
+        warnings: warnings
+      };
+    });
+  }
 
   if (prov === 'local') {
     var localUrl = String(appState.prefs.localUrl || 'http://localhost:11434/v1/chat/completions').trim();
