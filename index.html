@@ -291,12 +291,12 @@ var STORAGE_KEYS_LOCAL = 'aibox_v3_keys_local';
 var STORAGE_KEYS_SESSION = 'aibox_v3_keys_session';
 
 var MODEL_REGISTRY = [
-  { id: 'llama-3.3-70b-versatile', provider: 'groq', label: 'Groq • Llama 3.3 70B', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'gemini-2.5-flash', provider: 'gemini', label: 'Gemini 2.5 Flash', billing: 'free', maxChars: 60000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'meta-llama/llama-3.3-70b-instruct:free', provider: 'openrouter', label: 'OpenRouter • Llama 3.3 70B (:free)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'gpt-4o-mini', provider: 'github', label: 'GitHub Models • GPT-4o mini', billing: 'free', maxChars: 24000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'trial', maxChars: 20000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama 3.1 8B Instant', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'gemini-3.5-flash-lite', provider: 'gemini', label: 'Gemini 3.5 Flash-Lite', billing: 'free', maxChars: 60000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'openrouter/auto', provider: 'openrouter', label: 'OpenRouter • Auto Free', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'gpt-4o-mini', provider: 'github', label: 'GitHub Models • GPT-4o mini', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'trial', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'llama3.2', provider: 'local', label: 'Ollama • Локальная модель', billing: 'local', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' }
 ];
 
@@ -314,7 +314,7 @@ var appState = {
     proxyUrl: '',
     localUrl: 'http://localhost:11434/v1/chat/completions',
     yandexFolder: '',
-    enabledModelIds: ['llama-3.3-70b-versatile', 'gemini-2.5-flash', 'mistral-small-latest', 'meta-llama/llama-3.3-70b-instruct:free']
+        enabledModelIds: ['llama-3.1-8b-instant', 'gemini-3.5-flash-lite', 'openrouter/auto', 'gpt-4o-mini', 'yandexgpt-lite']
   },
   keys: {
     proxySecret: '',
