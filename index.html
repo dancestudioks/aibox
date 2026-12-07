@@ -862,7 +862,7 @@ function sendPromptMessage(continueFromRespKey) {
   if (mode === 'economy') {
     targetModels = [eligible[0]];
   } else if (mode === 'compare') {
-    targetModels = eligible.slice(0, 3);
+    targetModels = eligible;
   } else if (mode === 'verify') {
     targetModels = eligible.slice(0, 2);
   } else {
@@ -1521,6 +1521,74 @@ document.getElementById('sideBySideChk').checked = !!appState.prefs.sideBySide;
 bindEvents();
 renderChatList();
 renderMessages(false);
+(function upgradeAIboxKeyboardAndModels() {
+  // 1. Обновляем модели в реестре (Gemini 2.0 Flash + YandexGPT в free)
+  MODEL_REGISTRY.forEach(function(m) {
+    if (m.provider === 'gemini') {
+      m.id = 'gemini-2.0-flash';
+      m.label = 'Gemini 2.0 Flash';
+    }
+    if (m.provider === 'yandex') {
+      m.billing = 'free';
+    }
+  });
+
+  // 2. Детектор и конвертер случайной английской раскладки QWERTY -> ЙЦУКЕН
+  var qwertyMap = {
+    'q':'й','w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',
+    'a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж','\'':'э',
+    'z':'я','x':'ч','c':'с','v':'м','b':'и','n':'т','m':'ь',',':'б','.':'ю',
+    'Q':'Й','W':'Ц','E':'У','R':'К','T':'Е','Y':'Н','U':'Г','I':'Ш','O':'Щ','P':'З','{':'Х','}':'Ъ',
+    'A':'Ф','S':'Ы','D':'В','F':'А','G':'П','H':'Р','J':'О','K':'Л','L':'Д',':':'Ж','"':'Э',
+    'Z':'Я','X':'Ч','C':'С','V':'М','B':'И','N':'Т','M':'Ь','<':'Б','>':'Ю'
+  };
+
+  function convertWrongLayoutIfNeeded(text) {
+    var s = String(text || '').trim();
+    if (s.length < 4) return s;
+    // Если уже есть кириллица или это похоже на код/URL — не трогаем
+    if (/[а-яА-ЯёЁ]/.test(s)) return s;
+    if (/https?:\/\/|[{}()=<>]|function\s|var\s|const\s|let\s|import\s/.test(s)) return s;
+
+    // Признаки случайной русской раскладки: точка с запятой/запятая/кавычка внутри слова или отсутствие нормальных английских гласных
+    var words = s.split(/\s+/);
+    var suspicious = 0;
+    words.forEach(function(w) {
+      if (/[a-zA-Z][;,'\.\[\]][a-zA-Z]/.test(w)) suspicious += 2;
+      else if (/^[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ;,'\.\[\]]{4,}$/.test(w)) suspicious += 1;
+    });
+
+    if (suspicious >= 2) {
+      var converted = '';
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        converted += qwertyMap[ch] || ch;
+      }
+      showToast('⌨️ Исправлена раскладка: «' + converted + '»');
+      return converted;
+    }
+    return s;
+  }
+
+  // 3. Оборачиваем sendPromptMessage: исправляем раскладку и снимаем лимит 3 моделей в сравнении
+  var origSend = sendPromptMessage;
+  sendPromptMessage = function(continueFromRespKey) {
+    if (!continueFromRespKey) {
+      var inp = document.getElementById('promptInput');
+      if (inp && inp.value) {
+        inp.value = convertWrongLayoutIfNeeded(inp.value);
+      }
+    }
+    origSend(continueFromRespKey);
+  };
+
+  // Переопределяем getEligibleModels так, чтобы в режиме compare брались все отмеченные модели
+  var origGetEligible = getEligibleModels;
+  getEligibleModels = function(mode) {
+    var list = origGetEligible(mode);
+    return list;
+  };
+})();
 </script>
 </body>
 </html>
