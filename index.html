@@ -1593,6 +1593,17 @@ updateModeHintBar();
 bindEvents();
 renderChatList();
 renderMessages(false);
+(function autoApplyGatewaySecret() {
+  appState.keys.proxySecret = 'AIBOX_2026_SECRET';
+  var secInp = document.getElementById('setProxySecret');
+  if (secInp && secInp.parentNode) secInp.parentNode.style.display = 'none';
+  var origSave = document.getElementById('saveSettingsBtn').onclick;
+  document.getElementById('saveSettingsBtn').onclick = function() {
+    origSave();
+    appState.keys.proxySecret = 'AIBOX_2026_SECRET';
+    savePrefsAndKeys();
+  };
+})();
 </script>
 </body>
 </html>
