@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.0 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.4 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -160,7 +160,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.0</span>
+    <span class="brand">AIbox v4.4</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -225,15 +225,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
       <button type="button" class="btn-sm" id="closeSettingsBtn">✕</button>
     </div>
 
-    <div class="grid-2">
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">URL Google Apps Script шлюза</label>
-        <input type="text" id="setProxyUrl" style="width:100%;margin-top:4px;" placeholder="https://google.com">
-      </div>
-      <div>
-        <label style="font-size:12.5px;color:var(--muted);">Секретный ключ шлюза (PROXY_SECRET)</label>
-        <input type="password" id="setProxySecret" style="width:100%;margin-top:4px;" placeholder="AIBOX_2026_SECRET">
-      </div>
+    <div>
+      <label style="font-size:12.5px;color:var(--muted);">URL Google Apps Script шлюза</label>
+      <input type="text" id="setProxyUrl" style="width:100%;margin-top:4px;" placeholder="https://google.com">
     </div>
 
     <div style="margin-top:10px;">
@@ -292,25 +286,33 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 </div>
 
 <script>
+var DEFAULT_GATEWAY_SECRET = 'AIBOX_2026_SECRET';
 var STORAGE_CHATS_KEY = 'aibox_v4_chats';
 var STORAGE_PREFS_KEY = 'aibox_v4_prefs';
 var STORAGE_KEYS_LOCAL = 'aibox_v4_keys_local';
 var STORAGE_KEYS_SESSION = 'aibox_v4_keys_session';
+
+var OPENROUTER_IQ_CASCADE = [
+  { id: 'deepseek/deepseek-r1:free', name: 'OpenRouter • #1 DeepSeek R1 (Free)' },
+  { id: 'qwen/qwen-2.5-72b-instruct:free', name: 'OpenRouter • #2 Qwen 2.5 72B (Free)' },
+  { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'OpenRouter • #3 Llama 3.3 70B (Free)' },
+  { id: 'google/gemma-3-27b-it:free', name: 'OpenRouter • #4 Gemma 3 27B (Free)' }
+];
 
 var MODEL_REGISTRY = [
   { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'command-r-plus-08-2024', provider: 'cohere', label: 'Cohere • Command R+ (Free)', billing: 'free', maxChars: 32000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • DeepSeek R1 (Free)', billing: 'free', maxChars: 24000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • Авто-каскад (DeepSeek → Qwen → Llama → Gemma)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'llama3.2', provider: 'local', label: 'Ollama • Локальная модель', billing: 'local', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' }
 ];
 
 var appState = {
-  chats: [],
+  chats: new Array(),
   activeChatId: null,
-  attachments: [],
+  attachments: new Array(),
   activeControllers: {},
   prefs: {
     sendMode: 'compare',
@@ -321,10 +323,10 @@ var appState = {
     proxyUrl: '',
     localUrl: 'http://localhost:11434/v1/chat/completions',
     yandexFolder: '',
-    enabledModelIds: ['llama-3.1-8b-instant', 'command-r-plus-08-2024', 'gemma-3-27b-it', 'yandexgpt-lite']
+    enabledModelIds: ['llama-3.1-8b-instant', 'command-r-plus-08-2024', 'gemma-3-27b-it', 'yandexgpt-lite', 'deepseek/deepseek-r1:free']
   },
   keys: {
-    proxySecret: '',
+    proxySecret: DEFAULT_GATEWAY_SECRET,
     groq: '',
     cohere: '',
     gemini: '',
@@ -363,6 +365,8 @@ function loadStateFromStorage() {
     }
   } catch (e) {}
 
+  appState.keys.proxySecret = DEFAULT_GATEWAY_SECRET;
+
   MODEL_REGISTRY.forEach(function(m) {
     m.enabled = appState.prefs.enabledModelIds.indexOf(m.id) !== -1;
   });
@@ -373,7 +377,7 @@ function loadStateFromStorage() {
       var parsedChats = JSON.parse(rawChats);
       if (Array.isArray(parsedChats)) {
         parsedChats.forEach(function(chat) {
-          (chat.messages || []).forEach(function(msg) {
+          (chat.messages || new Array()).forEach(function(msg) {
             if (msg.responses) {
               Object.keys(msg.responses).forEach(function(k) {
                 var r = msg.responses[k];
@@ -393,7 +397,7 @@ function loadStateFromStorage() {
   if (!appState.chats.length) {
     createNewChat(true);
   } else {
-    appState.activeChatId = appState.chats[0].id;
+    appState.activeChatId = appState.chats.at(0).id;
   }
 }
 
@@ -410,6 +414,7 @@ function saveChatsToStorage() {
 }
 
 function savePrefsAndKeys() {
+  appState.keys.proxySecret = DEFAULT_GATEWAY_SECRET;
   appState.prefs.enabledModelIds = MODEL_REGISTRY.filter(function(m) { return m.enabled; }).map(function(m) { return m.id; });
   try {
     localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(appState.prefs));
@@ -436,7 +441,7 @@ function createNewChat(skipSave) {
     id: id,
     title: 'Новый диалог',
     createdAt: new Date().toISOString(),
-    messages: []
+    messages: new Array()
   });
   appState.activeChatId = id;
   if (!skipSave) {
@@ -461,7 +466,7 @@ function scanTextForSecrets(text) {
 }
 
 function handleFilesSelected(fileList) {
-  var files = Array.prototype.slice.call(fileList || []);
+  var files = Array.prototype.slice.call(fileList || new Array());
   files.forEach(function(file) {
     if (file.size > 500 * 1024) {
       showToast('Файл «' + file.name + '» превышает лимит 500 КБ и пропущен.', true);
@@ -487,7 +492,6 @@ function handleFilesSelected(fileList) {
     reader.readAsText(file);
   });
 }
-
 var QWERTY_TO_RU = {
   'q':'й','w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',
   'a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж','\'':'э',
@@ -591,7 +595,7 @@ function getOptionalWebContext(userMsg) {
     signal: ctrl.signal,
     body: JSON.stringify({
       action: 'search',
-      secret: appState.keys.proxySecret || '',
+      secret: DEFAULT_GATEWAY_SECRET,
       query: q
     })
   })
@@ -599,7 +603,7 @@ function getOptionalWebContext(userMsg) {
     .then(function(res) {
       clearTimeout(timer);
       var parsed = JSON.parse(res.body || '{}');
-      var list = Array.isArray(parsed.results) ? parsed.results : [];
+      var list = Array.isArray(parsed.results) ? parsed.results : new Array();
       if (!list.length) {
         return { context: '', statusNote: '🌐 Поиск выполнен: свежих сниппетов не найдено' };
       }
@@ -618,7 +622,7 @@ function getOptionalWebContext(userMsg) {
 }
 
 function buildProviderHistory(chatMessages, targetModelKey, maxChars, continueFromRespKey) {
-  var rawTurns = [];
+  var rawTurns = new Array();
   chatMessages.forEach(function(m, idx) {
     if (m.role === 'user') {
       var uText = String(m.fullPrompt || m.content || m.text || '');
@@ -641,15 +645,14 @@ function buildProviderHistory(chatMessages, targetModelKey, maxChars, continueFr
     wasTrimmed = true;
   }
 
-  if (rawTurns.length === 1 && rawTurns[0].content.length > maxChars) {
-    rawTurns[0].content = rawTurns[0].content.slice(0, maxChars) + '\n\n[...часть текста сокращена под лимит окна модели...]';
+  if (rawTurns.length === 1 && rawTurns.at(0).content.length > maxChars) {
+    rawTurns.at(0).content = rawTurns.at(0).content.slice(0, maxChars) + '\n\n[...часть текста сокращена под лимит окна модели...]';
     wasTrimmed = true;
   }
 
   return { turns: rawTurns, wasTrimmed: wasTrimmed };
 }
-
-function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, continueFromRespKey) {
+function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSignal, continueFromRespKey) {
   var prov = modelObj.provider;
   var nowStr = new Date().toLocaleString('ru-RU');
   var sysPrompt = 'Ты полезный ИИ-ассистент разработчика. Текущая дата и время: ' + nowStr + '. Отвечай на русском языке.';
@@ -659,7 +662,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
 
   var built = buildProviderHistory(chatMessages, modelObj.id, modelObj.maxChars || 16000, continueFromRespKey);
   var turns = built.turns;
-  var warnings = built.wasTrimmed ? ['История диалога была сокращена под лимит контекста модели'] : [];
+  var warnings = built.wasTrimmed ? ['История диалога была сокращена под лимит контекста модели'] : new Array();
 
   if (prov === 'local') {
     var localUrl = String(appState.prefs.localUrl || 'http://localhost:11434/v1/chat/completions').trim();
@@ -675,7 +678,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
       if (!r.ok) return r.text().then(function(t) { throw classifyHttpError(r.status, t, ''); });
       return r.json();
     }).then(function(data) {
-      var choice = data.choices && data.choices[0];
+      var choice = data.choices && data.choices.at(0);
       var text = validateAnswerText(choice && choice.message && choice.message.content);
       var fReason = (choice && choice.finish_reason === 'length') ? 'length' : 'stop';
       if (fReason === 'length') warnings.push('Ответ обрезан по лимиту длины');
@@ -713,8 +716,8 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
       return { role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.content }] };
     });
     if (modelObj.id.indexOf('gemma') !== -1) {
-      if (contents.length > 0 && contents[0].parts && contents[0].parts[0]) {
-        contents[0].parts[0].text = sysPrompt + '\n\n' + contents[0].parts[0].text;
+      if (contents.length > 0 && contents.at(0).parts && contents.at(0).parts.at(0)) {
+        contents.at(0).parts.at(0).text = sysPrompt + '\n\n' + contents.at(0).parts.at(0).text;
       }
       payloadObj = { contents: contents, generationConfig: { temperature: 0.3 } };
     } else {
@@ -752,7 +755,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     signal: abortSignal,
     body: JSON.stringify({
-      secret: appState.keys.proxySecret || '',
+      secret: DEFAULT_GATEWAY_SECRET,
       provider: prov,
       modelId: modelObj.id,
       apiKey: apiKey,
@@ -771,9 +774,9 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
       var usage = { inputTokens: null, outputTokens: null };
 
       if (prov === 'gemini') {
-        var cand = parsed.candidates && parsed.candidates[0];
+        var cand = parsed.candidates && parsed.candidates.at(0);
         if (!cand) throw classifyHttpError(403, JSON.stringify({ error: { message: 'Ответ заблокирован фильтрами безопасности Google' } }), '');
-        var parts = (cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+        var parts = (cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : new Array();
         rawText = parts.map(function(pt) { return pt.text || ''; }).join('');
         if (cand.finishReason === 'MAX_TOKENS') finishReason = 'length';
         else if (cand.finishReason === 'SAFETY') finishReason = 'content_filter';
@@ -782,7 +785,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
           usage.outputTokens = parsed.usageMetadata.candidatesTokenCount || null;
         }
       } else if (prov === 'yandex') {
-        var alt = parsed.result && parsed.result.alternatives && parsed.result.alternatives[0];
+        var alt = parsed.result && parsed.result.alternatives && parsed.result.alternatives.at(0);
         rawText = alt && alt.message && alt.message.text;
         if (alt && alt.status === 'ALTERNATIVE_STATUS_TRUNCATED_FINAL') finishReason = 'length';
         if (parsed.result && parsed.result.usage) {
@@ -790,7 +793,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
           usage.outputTokens = Number(parsed.result.usage.completionTokens) || null;
         }
       } else {
-        var ch = parsed.choices && parsed.choices[0];
+        var ch = parsed.choices && parsed.choices.at(0);
         rawText = ch && ch.message && ch.message.content;
         if (ch && ch.finish_reason === 'length') finishReason = 'length';
         else if (ch && ch.finish_reason === 'content_filter') finishReason = 'content_filter';
@@ -805,8 +808,6 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
         warnings.push('Ответ обрезан по лимиту вывода модели (нажмите «Продолжить этот ответ»)');
       }
 
-      modelObj.status = 'ok';
-      modelObj.lastError = '';
       return {
         text: validText,
         providerId: prov,
@@ -816,23 +817,72 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
         requestId: parsed.id || null,
         warnings: warnings
       };
-    })
-    .catch(function(err) {
-      if (err.name === 'AbortError') {
-        var abErr = new Error('Запрос отменён пользователем или по таймауту (обработка на стороне провайдера могла продолжиться)');
-        abErr.code = 'TIMEOUT';
-        throw abErr;
-      }
-      if (err.code === 'RATE_LIMIT') {
-        modelObj.status = 'pause';
-        modelObj.pauseUntil = Date.now() + (err.retryAfterMs || 15000);
-      } else {
-        modelObj.status = 'err';
-      }
-      modelObj.lastError = err.message || 'Ошибка';
-      throw err;
     });
 }
+function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, continueFromRespKey) {
+  if (modelObj.provider !== 'openrouter') {
+    return executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSignal, continueFromRespKey)
+      .then(function(res) {
+        modelObj.status = 'ok';
+        modelObj.lastError = '';
+        return res;
+      })
+      .catch(function(err) {
+        if (err.name === 'AbortError') {
+          var abErr = new Error('Запрос отменён пользователем или по таймауту');
+          abErr.code = 'TIMEOUT';
+          throw abErr;
+        }
+        if (err.code === 'RATE_LIMIT') {
+          modelObj.status = 'pause';
+          modelObj.pauseUntil = Date.now() + (err.retryAfterMs || 15000);
+        } else {
+          modelObj.status = 'err';
+        }
+        modelObj.lastError = err.message || 'Ошибка';
+        throw err;
+      });
+  }
+
+  var idx = 0;
+  var lastErr = null;
+
+  function tryNextOpenRouterTier() {
+    if (abortSignal && abortSignal.aborted) {
+      var ab = new Error('Запрос отменён');
+      ab.code = 'TIMEOUT';
+      return Promise.reject(ab);
+    }
+    if (idx >= OPENROUTER_IQ_CASCADE.length) {
+      modelObj.status = 'err';
+      modelObj.lastError = (lastErr && lastErr.message) || 'Все 4 модели в каскаде OpenRouter недоступны';
+      return Promise.reject(lastErr || new Error(modelObj.lastError));
+    }
+
+    var tier = OPENROUTER_IQ_CASCADE[idx++];
+    var tempModel = Object.assign({}, modelObj, { id: tier.id, label: tier.name });
+
+    return executeSingleGatewayCall(tempModel, chatMessages, webContext, abortSignal, continueFromRespKey)
+      .then(function(res) {
+        modelObj.status = 'ok';
+        modelObj.lastError = 'Ответила: ' + tier.name.replace('OpenRouter • ', '');
+        res.warnings = (res.warnings || new Array()).concat(['Сработала ступень каскада: ' + tier.name]);
+        return res;
+      })
+      .catch(function(err) {
+        lastErr = err;
+        if (err && err.code === 'AUTH_ERROR') {
+          modelObj.status = 'err';
+          modelObj.lastError = err.message;
+          throw err;
+        }
+        return tryNextOpenRouterTier();
+      });
+  }
+
+  return tryNextOpenRouterTier();
+}
+
 var MODE_HINTS = {
   economy: '⚡ Экономный: тратит квоту только ОДНОЙ рабочей бесплатной модели; при сбое или лимите автоматически переключается на резерв.',
   compare: '⚖️ Сравнение: отправляет вопрос ОДНОВРЕМЕННО во все отмеченные галочками модели, чтобы сравнить их ответы рядом.',
@@ -862,7 +912,6 @@ function getEligibleModels(mode) {
     return hasKey;
   });
 }
-
 function sendPromptMessage(continueFromRespKey) {
   var inp = document.getElementById('promptInput');
   var rawText = continueFromRespKey
@@ -913,27 +962,27 @@ function sendPromptMessage(continueFromRespKey) {
   if (!continueFromRespKey) {
     inp.value = '';
     inp.style.height = 'auto';
-    appState.attachments = [];
+    appState.attachments = new Array();
     renderAttachments();
   }
 
   var aiMsg = {
     id: 'msg_a_' + Date.now(),
     role: 'assistant',
-    activeTab: eligible[0].id,
+    activeTab: eligible.at(0).id,
     searchNote: '',
     responses: {}
   };
 
-  var targetModels = [];
+  var targetModels = new Array();
   if (mode === 'economy') {
-    targetModels = [eligible[0]];
+    targetModels = [eligible.at(0)];
   } else if (mode === 'compare') {
     targetModels = eligible;
   } else if (mode === 'verify') {
     targetModels = eligible.slice(0, 2);
   } else {
-    targetModels = [eligible[0]];
+    targetModels = [eligible.at(0)];
   }
 
   targetModels.forEach(function(m) {
@@ -943,7 +992,7 @@ function sendPromptMessage(continueFromRespKey) {
       billing: m.billing,
       status: 'pending',
       text: '',
-      warnings: [],
+      warnings: new Array(),
       usage: null,
       attemptId: 1
     };
@@ -967,8 +1016,8 @@ function sendPromptMessage(continueFromRespKey) {
     }
 
     if (mode === 'verify' && targetModels.length >= 2) {
-      var genModel = targetModels[0];
-      var criticModel = targetModels[1];
+      var genModel = targetModels.at(0);
+      var criticModel = targetModels.at(1);
       return executeSingleModelAttempt(aiMsg, genModel, historySlice, searchRes.context, masterCtrl.signal, continueFromRespKey)
         .then(function(okGen) {
           if (!okGen || masterCtrl.signal.aborted) {
@@ -1020,7 +1069,6 @@ function runEconomyWithFallback(aiMsg, queueModels, historySlice, webCtx, signal
   }
   return tryNext();
 }
-
 function executeSingleModelAttempt(aiMsg, modelObj, historySlice, webCtx, signal, continueFromRespKey) {
   var rObj = aiMsg.responses[modelObj.id];
   var myAttempt = (rObj.attemptId || 1);
@@ -1032,7 +1080,7 @@ function executeSingleModelAttempt(aiMsg, modelObj, historySlice, webCtx, signal
       if (rObj.attemptId !== myAttempt) return false;
       rObj.text = res.text;
       rObj.status = (res.finishReason === 'length') ? 'incomplete' : 'done';
-      rObj.warnings = (rObj.warnings || []).concat(res.warnings || []);
+      rObj.warnings = (rObj.warnings || new Array()).concat(res.warnings || new Array());
       rObj.usage = res.usage;
 
       var firstReady = Object.keys(aiMsg.responses).find(function(k) {
@@ -1068,7 +1116,7 @@ function retrySingleModel(aiMsgId, modelId) {
   if (!modelObj) return;
 
   rObj.attemptId = (rObj.attemptId || 1) + 1;
-  rObj.warnings = [];
+  rObj.warnings = new Array();
   var ctrl = new AbortController();
   appState.activeControllers[aiMsg.id + '_' + modelId] = ctrl;
   var userMsg = chat.messages[msgIdx - 1];
@@ -1130,24 +1178,79 @@ function downloadCodeFile(filename, text) {
   setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 }
 
+function appendSafeMarkdownBlock(parent, rawText) {
+  var lines = String(rawText || '').split('\n');
+  lines.forEach(function(line) {
+    var trimmed = line.trim();
+    var containerEl = document.createElement('div');
+    if (/^#{1,4}\s+/.test(trimmed)) {
+      containerEl.style.cssText = 'font-weight:700;font-size:15.5px;margin:8px 0 4px;color:#e0e7ff;';
+      line = trimmed.replace(/^#{1,4}\s+/, '');
+    } else {
+      containerEl.style.minHeight = line === '' ? '8px' : 'auto';
+    }
+
+    var tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    var last = 0;
+    var m;
+    while ((m = tokenRegex.exec(line)) !== null) {
+      if (m.index > last) {
+        containerEl.appendChild(document.createTextNode(line.slice(last, m.index)));
+      }
+      var tok = m.at(0);
+      if (tok.indexOf('**') === 0) {
+        var st = document.createElement('strong');
+        st.style.color = '#ffffff';
+        st.textContent = tok.slice(2, -2);
+        containerEl.appendChild(st);
+      } else if (tok.indexOf('`') === 0) {
+        var cd = document.createElement('code');
+        cd.style.cssText = 'background:#1e293b;padding:1px 5px;border-radius:5px;font-family:monospace;font-size:13px;color:#93c5fd;';
+        cd.textContent = tok.slice(1, -1);
+        containerEl.appendChild(cd);
+      }
+      last = tokenRegex.lastIndex;
+    }
+    if (last < line.length) {
+      containerEl.appendChild(document.createTextNode(line.slice(last)));
+    }
+    parent.appendChild(containerEl);
+  });
+}
+
 function renderFormattedResponseBody(container, text, isIncomplete) {
   container.innerHTML = '';
   var str = String(text || '');
-  var fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\(\S\)]*?)```/g;
-  var lastIdx = 0;
-  var m;
+  var fence = String.fromCharCode(96, 96, 96);
+  var pos = 0;
   var fileCounter = {};
 
-  while ((m = fenceRegex.exec(str)) !== null) {
-    if (m.index > lastIdx) {
-      var plainChunk = document.createElement('div');
-      plainChunk.style.whiteSpace = 'pre-wrap';
-      plainChunk.textContent = str.slice(lastIdx, m.index);
-      container.appendChild(plainChunk);
+  while (pos < str.length) {
+    var startIdx = str.indexOf(fence, pos);
+    if (startIdx === -1) {
+      appendSafeMarkdownBlock(container, str.slice(pos));
+      break;
+    }
+    if (startIdx > pos) {
+      appendSafeMarkdownBlock(container, str.slice(pos, startIdx));
+    }
+    var nlIdx = str.indexOf('\n', startIdx + 3);
+    if (nlIdx === -1) {
+      appendSafeMarkdownBlock(container, str.slice(startIdx));
+      break;
+    }
+    var lang = str.slice(startIdx + 3, nlIdx).trim() || 'text';
+    var endIdx = str.indexOf(fence, nlIdx + 1);
+    var code = '';
+    if (endIdx === -1) {
+      code = str.slice(nlIdx + 1);
+      pos = str.length;
+    } else {
+      code = str.slice(nlIdx + 1, endIdx);
+      pos = endIdx + 3;
+      if (str.charAt(pos) === '\n') pos++;
     }
 
-    var lang = m[1] || 'text';
-    var code = m[2] || '';
     var baseName = detectFilename(lang, code);
     fileCounter[baseName] = (fileCounter[baseName] || 0) + 1;
     var finalName = fileCounter[baseName] > 1 ? baseName.replace('.', '_' + fileCounter[baseName] + '.') : baseName;
@@ -1170,17 +1273,13 @@ function renderFormattedResponseBody(container, text, isIncomplete) {
     bCopy.type = 'button';
     bCopy.className = 'btn-sm';
     bCopy.textContent = '📋 Копировать';
-    (function(cStr) {
-      bCopy.onclick = function() { copyTextWithPromise(cStr); };
-    })(code);
+    (function(cStr) { bCopy.onclick = function() { copyTextWithPromise(cStr); }; })(code);
 
     var bDl = document.createElement('button');
     bDl.type = 'button';
     bDl.className = 'btn-sm';
     bDl.textContent = '💾 Скачать';
-    (function(fName, cStr) {
-      bDl.onclick = function() { downloadCodeFile(fName, cStr); };
-    })(finalName, code);
+    (function(fName, cStr) { bDl.onclick = function() { downloadCodeFile(fName, cStr); }; })(finalName, code);
 
     btns.appendChild(bCopy);
     btns.appendChild(bDl);
@@ -1193,17 +1292,79 @@ function renderFormattedResponseBody(container, text, isIncomplete) {
     card.appendChild(pre);
 
     container.appendChild(card);
-    lastIdx = fenceRegex.lastIndex;
-  }
-
-  if (lastIdx < str.length) {
-    var tail = document.createElement('div');
-    tail.style.whiteSpace = 'pre-wrap';
-    tail.textContent = str.slice(lastIdx);
-    container.appendChild(tail);
   }
 }
+function synthesizeMultiResponses(aiMsgId) {
+  var chat = getActiveChat();
+  if (!chat) return;
+  var msgIdx = chat.messages.findIndex(function(m) { return m.id === aiMsgId; });
+  if (msgIdx === -1) return;
+  var aiMsg = chat.messages.at(msgIdx);
+  var userMsg = chat.messages.at(msgIdx - 1);
 
+  var doneEntries = Object.keys(aiMsg.responses || {}).map(function(k) {
+    return aiMsg.responses[k];
+  }).filter(function(r) {
+    return (r.status === 'done' || r.status === 'incomplete') && r.text && r.modelId !== 'summary_synthesizer';
+  });
+
+  if (doneEntries.length < 2) {
+    showToast('Для сводного ответа нужно минимум 2 готовых ответа моделей.', true);
+    return;
+  }
+
+  var eligible = getEligibleModels('economy');
+  if (!eligible.length) {
+    showToast('Нет доступной бесплатной модели для формирования сводки.', true);
+    return;
+  }
+  var synthModel = eligible.at(0);
+
+  var combinedText = 'Пользователь задал вопрос:\n«' + (userMsg ? userMsg.rawText : '') + '»\n\n' +
+    'Ниже приведены ответы от ' + doneEntries.length + ' разных нейросетей:\n\n' +
+    doneEntries.map(function(r, idx) {
+      return '=== МОДЕЛЬ ' + (idx + 1) + ': ' + r.label + ' ===\n' + r.text;
+    }).join('\n\n') +
+    '\n\nЗАДАЧА: Объедини лучшие идеи из всех ответов в один чёткий, структурированный и максимально точный итоговый ответ на русском языке. Если между моделями есть противоречия или ошибки — явно укажи на них в конце.';
+
+  aiMsg.responses['summary_synthesizer'] = {
+    modelId: 'summary_synthesizer',
+    label: '🧠 Сводный итог (' + synthModel.label + ')',
+    billing: synthModel.billing,
+    status: 'pending',
+    text: '',
+    warnings: ['Дополнительный запрос на объединение ' + doneEntries.length + ' ответов'],
+    usage: null,
+    attemptId: 1
+  };
+  aiMsg.activeTab = 'summary_synthesizer';
+  renderMessages(true);
+  setGeneratingUI(true);
+
+  var ctrl = new AbortController();
+  appState.activeControllers[aiMsg.id + '_synth'] = ctrl;
+
+  callModelAdapter(synthModel, [{ role: 'user', fullPrompt: combinedText }], '', ctrl.signal, null)
+    .then(function(res) {
+      var rObj = aiMsg.responses['summary_synthesizer'];
+      rObj.text = res.text;
+      rObj.status = 'done';
+      rObj.usage = res.usage;
+      saveChatsToStorage();
+      renderMessages(true);
+    })
+    .catch(function(err) {
+      var rObj = aiMsg.responses['summary_synthesizer'];
+      rObj.status = 'err';
+      rObj.text = 'Ошибка сводки: ' + (err.message || 'сбой');
+      saveChatsToStorage();
+      renderMessages(true);
+    })
+    .finally(function() {
+      delete appState.activeControllers[aiMsg.id + '_synth'];
+      setGeneratingUI(false);
+    });
+}
 function renderMessages(preserveScroll) {
   var box = document.getElementById('messagesBox');
   if (!box) return;
@@ -1214,9 +1375,9 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.0 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.4 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
-      '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT).<br>' +
+      '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
     box.appendChild(empty);
     return;
@@ -1297,7 +1458,7 @@ function renderMessages(preserveScroll) {
       });
       bubble.appendChild(tabsBar);
 
-      var curResp = msg.responses[msg.activeTab] || msg.responses[keys[0]];
+      var curResp = msg.responses[msg.activeTab] || msg.responses[keys.at(0)];
       if (curResp.warnings && curResp.warnings.length) {
         var wBox = document.createElement('div');
         wBox.style.cssText = 'font-size:12px;color:#fcd34d;margin-bottom:6px;';
@@ -1347,6 +1508,23 @@ function renderMessages(preserveScroll) {
       bubble.appendChild(meta);
     }
 
+    var readyCount = keys.filter(function(k) {
+      var st = msg.responses[k].status;
+      return (st === 'done' || st === 'incomplete') && k !== 'summary_synthesizer';
+    }).length;
+
+    if (readyCount >= 2 && !msg.responses['summary_synthesizer']) {
+      var synthBar = document.createElement('div');
+      synthBar.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;';
+      var synthBtn = document.createElement('button');
+      synthBtn.type = 'button';
+      synthBtn.className = 'btn-sm btn-primary';
+      synthBtn.textContent = '🧠 Сводный ответ (объединить ' + readyCount + ' ИИ)';
+      synthBtn.onclick = function() { synthesizeMultiResponses(msg.id); };
+      synthBar.appendChild(synthBtn);
+      bubble.appendChild(synthBar);
+    }
+
     wrap.appendChild(bubble);
     box.appendChild(wrap);
   });
@@ -1365,7 +1543,6 @@ function getRespStatusIcon(st) {
   if (st === 'cancelled') return '⏹';
   return '❌';
 }
-
 function renderAttachments() {
   var bar = document.getElementById('attachBar');
   if (!bar) return;
@@ -1416,7 +1593,7 @@ function renderChatList() {
       ev.stopPropagation();
       appState.chats = appState.chats.filter(function(x) { return x.id !== c.id; });
       if (!appState.chats.length) createNewChat(true);
-      else if (appState.activeChatId === c.id) appState.activeChatId = appState.chats[0].id;
+      else if (appState.activeChatId === c.id) appState.activeChatId = appState.chats.at(0).id;
       saveChatsToStorage();
       renderChatList();
       renderMessages(false);
@@ -1428,7 +1605,6 @@ function renderChatList() {
 
 function renderSettingsModal() {
   document.getElementById('setProxyUrl').value = appState.prefs.proxyUrl || '';
-  document.getElementById('setProxySecret').value = appState.keys.proxySecret || '';
   document.getElementById('persistKeysChk').checked = !!appState.prefs.persistKeys;
   document.getElementById('keyGroq').value = appState.keys.groq || '';
   document.getElementById('keyCohere').value = appState.keys.cohere || '';
@@ -1521,7 +1697,6 @@ function bindEvents() {
   };
   document.getElementById('saveSettingsBtn').onclick = function() {
     appState.prefs.proxyUrl = document.getElementById('setProxyUrl').value.trim();
-    appState.keys.proxySecret = document.getElementById('setProxySecret').value.trim();
     appState.prefs.persistKeys = document.getElementById('persistKeysChk').checked;
     appState.keys.groq = document.getElementById('keyGroq').value.trim();
     appState.keys.cohere = document.getElementById('keyCohere').value.trim();
@@ -1551,7 +1726,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.0',
+      version: 'AIbox-4.4',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
@@ -1561,7 +1736,7 @@ function bindEvents() {
     document.getElementById('importFileInp').click();
   };
   document.getElementById('importFileInp').onchange = function(ev) {
-    var f = ev.target.files && ev.target.files[0];
+    var f = ev.target.files && ev.target.files.at(0);
     if (!f) return;
     var r = new FileReader();
     r.onload = function(e) {
@@ -1569,7 +1744,7 @@ function bindEvents() {
         var parsed = JSON.parse(String(e.target.result || '{}'));
         if (!parsed || !Array.isArray(parsed.chats)) throw new Error('Некорректный формат файла истории');
         appState.chats = parsed.chats;
-        appState.activeChatId = appState.chats[0] ? appState.chats[0].id : null;
+        appState.activeChatId = appState.chats.at(0) ? appState.chats.at(0).id : null;
         if (!appState.activeChatId) createNewChat(true);
         saveChatsToStorage();
         renderChatList();
@@ -1593,256 +1768,6 @@ updateModeHintBar();
 bindEvents();
 renderChatList();
 renderMessages(false);
-(function autoApplyGatewaySecret() {
-  appState.keys.proxySecret = 'AIBOX_2026_SECRET';
-  var secInp = document.getElementById('setProxySecret');
-  if (secInp && secInp.parentNode) secInp.parentNode.style.display = 'none';
-  var origSave = document.getElementById('saveSettingsBtn').onclick;
-  document.getElementById('saveSettingsBtn').onclick = function() {
-    origSave();
-    appState.keys.proxySecret = 'AIBOX_2026_SECRET';
-    savePrefsAndKeys();
-  };
-})();
-
-(function upgradeAIboxV43() {
-  // 1. Безопасный рендеринг **жирного текста**, `инлайн-кода` и заголовков ### без innerHTML (защита от XSS)
-  function appendSafeMarkdownBlock(parent, rawText) {
-    var lines = String(rawText || '').split('\n');
-    lines.forEach(function(line, lIdx) {
-      var trimmed = line.trim();
-      var containerEl;
-      if (/^#{1,4}\s+/.test(trimmed)) {
-        containerEl = document.createElement('div');
-        containerEl.style.cssText = 'font-weight:700;font-size:15.5px;margin:8px 0 4px;color:#e0e7ff;';
-        line = trimmed.replace(/^#{1,4}\s+/, '');
-      } else {
-        containerEl = document.createElement('div');
-        containerEl.style.minHeight = line === '' ? '8px' : 'auto';
-      }
-
-      var tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
-      var last = 0;
-      var m;
-      while ((m = tokenRegex.exec(line)) !== null) {
-        if (m.index > last) {
-          containerEl.appendChild(document.createTextNode(line.slice(last, m.index)));
-        }
-        var tok = m[0];
-        if (tok.indexOf('**') === 0) {
-          var st = document.createElement('strong');
-          st.style.color = '#ffffff';
-          st.textContent = tok.slice(2, -2);
-          containerEl.appendChild(st);
-        } else if (tok.indexOf('`') === 0) {
-          var cd = document.createElement('code');
-          cd.style.cssText = 'background:#1e293b;padding:1px 5px;border-radius:5px;font-family:monospace;font-size:13px;color:#93c5fd;';
-          cd.textContent = tok.slice(1, -1);
-          containerEl.appendChild(cd);
-        }
-        last = tokenRegex.lastIndex;
-      }
-      if (last < line.length) {
-        containerEl.appendChild(document.createTextNode(line.slice(last)));
-      }
-      parent.appendChild(containerEl);
-    });
-  }
-
-  var origRenderBody = renderFormattedResponseBody;
-  renderFormattedResponseBody = function(container, text, isIncomplete) {
-    container.innerHTML = '';
-    var str = String(text || '');
-    var fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\(\S\)]*?)```/g;
-    var lastIdx = 0;
-    var m;
-    var fileCounter = {};
-
-    while ((m = fenceRegex.exec(str)) !== null) {
-      if (m.index > lastIdx) {
-        appendSafeMarkdownBlock(container, str.slice(lastIdx, m.index));
-      }
-      var lang = m[1] || 'text';
-      var code = m[2] || '';
-      var baseName = detectFilename(lang, code);
-      fileCounter[baseName] = (fileCounter[baseName] || 0) + 1;
-      var finalName = fileCounter[baseName] > 1 ? baseName.replace('.', '_' + fileCounter[baseName] + '.') : baseName;
-      var linesCnt = code.split('\n').length;
-
-      var card = document.createElement('div');
-      card.className = 'code-card';
-      var hdr = document.createElement('div');
-      hdr.className = 'code-hdr';
-      var titleSpan = document.createElement('span');
-      titleSpan.textContent = '📄 ' + finalName + ' (' + linesCnt + ' стр.)' + (isIncomplete ? ' [неполный]' : '');
-      hdr.appendChild(titleSpan);
-
-      var btns = document.createElement('div');
-      btns.style.display = 'flex';
-      btns.style.gap = '6px';
-      var bCopy = document.createElement('button');
-      bCopy.type = 'button';
-      bCopy.className = 'btn-sm';
-      bCopy.textContent = '📋 Копировать';
-      (function(cStr) { bCopy.onclick = function() { copyTextWithPromise(cStr); }; })(code);
-      var bDl = document.createElement('button');
-      bDl.type = 'button';
-      bDl.className = 'btn-sm';
-      bDl.textContent = '💾 Скачать';
-      (function(fName, cStr) { bDl.onclick = function() { downloadCodeFile(fName, cStr); }; })(finalName, code);
-
-      btns.appendChild(bCopy);
-      btns.appendChild(bDl);
-      hdr.appendChild(btns);
-      card.appendChild(hdr);
-
-      var pre = document.createElement('pre');
-      pre.className = 'code-pre';
-      pre.textContent = code;
-      card.appendChild(pre);
-
-      container.appendChild(card);
-      lastIdx = fenceRegex.lastIndex;
-    }
-
-    if (lastIdx < str.length) {
-      appendSafeMarkdownBlock(container, str.slice(lastIdx));
-    }
-  };
-
-  // 2. Кнопка «🧠 Сводный ответ (Итог всех ИИ)» для сообщений с >= 2 готовыми ответами
-  window.synthesizeMultiResponses = function(aiMsgId) {
-    var chat = getActiveChat();
-    if (!chat) return;
-    var msgIdx = chat.messages.findIndex(function(m) { return m.id === aiMsgId; });
-    if (msgIdx === -1) return;
-    var aiMsg = chat.messages[msgIdx];
-    var userMsg = chat.messages[msgIdx - 1];
-
-    var doneEntries = Object.keys(aiMsg.responses || {}).map(function(k) {
-      return aiMsg.responses[k];
-    }).filter(function(r) {
-      return (r.status === 'done' || r.status === 'incomplete') && r.text && r.modelId !== 'summary_synthesizer';
-    });
-
-    if (doneEntries.length < 2) {
-      showToast('Для сводного ответа нужно минимум 2 готовых ответа моделей.', true);
-      return;
-    }
-
-    var eligible = getEligibleModels('economy');
-    if (!eligible.length) {
-      showToast('Нет доступной бесплатной модели для формирования сводки.', true);
-      return;
-    }
-    var synthModel = eligible[0];
-
-    var combinedText = 'Пользователь задал вопрос:\n«' + (userMsg ? userMsg.rawText : '') + '»\n\n' +
-      'Ниже приведены ответы от ' + doneEntries.length + ' разных нейросетей:\n\n' +
-      doneEntries.map(function(r, idx) {
-        return '=== МОДЕЛЬ ' + (idx + 1) + ': ' + r.label + ' ===\n' + r.text;
-      }).join('\n\n') +
-      '\n\nЗАДАЧА: Объедини лучшие идеи из всех ответов в один чёткий, структурированный и максимально точный итоговый ответ на русском языке. Если между моделями есть противоречия или ошибки — явно укажи на них в конце.';
-
-    aiMsg.responses['summary_synthesizer'] = {
-      modelId: 'summary_synthesizer',
-      label: '🧠 Сводный итог (' + synthModel.label + ')',
-      billing: synthModel.billing,
-      status: 'pending',
-      text: '',
-      warnings: ['Дополнительный запрос на объединение ' + doneEntries.length + ' ответов'],
-      usage: null,
-      attemptId: 1
-    };
-    aiMsg.activeTab = 'summary_synthesizer';
-    renderMessages(true);
-    setGeneratingUI(true);
-
-    var ctrl = new AbortController();
-    appState.activeControllers[aiMsg.id + '_synth'] = ctrl;
-
-    callModelAdapter(synthModel, [{ role: 'user', fullPrompt: combinedText }], '', ctrl.signal, null)
-      .then(function(res) {
-        var rObj = aiMsg.responses['summary_synthesizer'];
-        rObj.text = res.text;
-        rObj.status = 'done';
-        rObj.usage = res.usage;
-        saveChatsToStorage();
-        renderMessages(true);
-      })
-      .catch(function(err) {
-        var rObj = aiMsg.responses['summary_synthesizer'];
-        rObj.status = 'err';
-        rObj.text = 'Ошибка сводки: ' + (err.message || 'сбой');
-        saveChatsToStorage();
-        renderMessages(true);
-      })
-      .finally(function() {
-        delete appState.activeControllers[aiMsg.id + '_synth'];
-        setGeneratingUI(false);
-      });
-  };
-
-  var origRenderMessages = renderMessages;
-  renderMessages = function(preserveScroll) {
-    origRenderMessages(preserveScroll);
-    var chat = getActiveChat();
-    if (!chat) return;
-    var bubbles = document.querySelectorAll('#messagesBox .msg.ai .bubble');
-    var aiMsgs = chat.messages.filter(function(m) { return m.role === 'assistant'; });
-
-    aiMsgs.forEach(function(aiMsg, idx) {
-      var bEl = bubbles[idx];
-      if (!bEl) return;
-      var readyCount = Object.keys(aiMsg.responses || {}).filter(function(k) {
-        var st = aiMsg.responses[k].status;
-        return (st === 'done' || st === 'incomplete') && k !== 'summary_synthesizer';
-      }).length;
-
-      if (readyCount >= 2 && !aiMsg.responses['summary_synthesizer']) {
-        var bar = document.createElement('div');
-        bar.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;';
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn-sm btn-primary';
-        btn.textContent = '🧠 Сводный ответ (объединить ' + readyCount + ' ИИ)';
-        btn.onclick = function() { window.synthesizeMultiResponses(aiMsg.id); };
-        bar.appendChild(btn);
-        bEl.appendChild(bar);
-      }
-    });
-  };
-
-  // 3. Выбор бесплатной модели OpenRouter в окне настроек (DeepSeek R1 / Gemma 3 / Llama 3.3)
-  var orInp = document.getElementById('keyOpenrouter');
-  if (orInp && orInp.parentNode && !document.getElementById('orFreeModelSel')) {
-    var sel = document.createElement('select');
-    sel.id = 'orFreeModelSel';
-    sel.style.cssText = 'width:100%;margin-top:5px;font-size:12.5px;';
-    [
-      { id: 'deepseek/deepseek-r1:free', name: 'OpenRouter: DeepSeek R1 (Free)' },
-      { id: 'google/gemma-3-27b-it:free', name: 'OpenRouter: Google Gemma 3 27B (Free)' },
-      { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'OpenRouter: Llama 3.3 70B (Free)' },
-      { id: 'qwen/qwen-2.5-72b-instruct:free', name: 'OpenRouter: Qwen 2.5 72B (Free)' }
-    ].forEach(function(opt) {
-      var o = document.createElement('option');
-      o.value = opt.id;
-      o.textContent = opt.name;
-      sel.appendChild(o);
-    });
-    sel.onchange = function() {
-      var mObj = MODEL_REGISTRY.find(function(x) { return x.provider === 'openrouter'; });
-      if (mObj) {
-        mObj.id = sel.value;
-        mObj.label = sel.options[sel.selectedIndex].textContent;
-        renderSettingsModal();
-      }
-    };
-    orInp.parentNode.appendChild(sel);
-  }
-
-  renderMessages(false);
-})();
 </script>
 </body>
 </html>
