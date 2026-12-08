@@ -1604,6 +1604,245 @@ renderMessages(false);
     savePrefsAndKeys();
   };
 })();
+
+(function upgradeAIboxV43() {
+  // 1. Безопасный рендеринг **жирного текста**, `инлайн-кода` и заголовков ### без innerHTML (защита от XSS)
+  function appendSafeMarkdownBlock(parent, rawText) {
+    var lines = String(rawText || '').split('\n');
+    lines.forEach(function(line, lIdx) {
+      var trimmed = line.trim();
+      var containerEl;
+      if (/^#{1,4}\s+/.test(trimmed)) {
+        containerEl = document.createElement('div');
+        containerEl.style.cssText = 'font-weight:700;font-size:15.5px;margin:8px 0 4px;color:#e0e7ff;';
+        line = trimmed.replace(/^#{1,4}\s+/, '');
+      } else {
+        containerEl = document.createElement('div');
+        containerEl.style.minHeight = line === '' ? '8px' : 'auto';
+      }
+
+      var tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+      var last = 0;
+      var m;
+      while ((m = tokenRegex.exec(line)) !== null) {
+        if (m.index > last) {
+          containerEl.appendChild(document.createTextNode(line.slice(last, m.index)));
+        }
+        var tok = m[0];
+        if (tok.indexOf('**') === 0) {
+          var st = document.createElement('strong');
+          st.style.color = '#ffffff';
+          st.textContent = tok.slice(2, -2);
+          containerEl.appendChild(st);
+        } else if (tok.indexOf('`') === 0) {
+          var cd = document.createElement('code');
+          cd.style.cssText = 'background:#1e293b;padding:1px 5px;border-radius:5px;font-family:monospace;font-size:13px;color:#93c5fd;';
+          cd.textContent = tok.slice(1, -1);
+          containerEl.appendChild(cd);
+        }
+        last = tokenRegex.lastIndex;
+      }
+      if (last < line.length) {
+        containerEl.appendChild(document.createTextNode(line.slice(last)));
+      }
+      parent.appendChild(containerEl);
+    });
+  }
+
+  var origRenderBody = renderFormattedResponseBody;
+  renderFormattedResponseBody = function(container, text, isIncomplete) {
+    container.innerHTML = '';
+    var str = String(text || '');
+    var fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\(\S\)]*?)```/g;
+    var lastIdx = 0;
+    var m;
+    var fileCounter = {};
+
+    while ((m = fenceRegex.exec(str)) !== null) {
+      if (m.index > lastIdx) {
+        appendSafeMarkdownBlock(container, str.slice(lastIdx, m.index));
+      }
+      var lang = m[1] || 'text';
+      var code = m[2] || '';
+      var baseName = detectFilename(lang, code);
+      fileCounter[baseName] = (fileCounter[baseName] || 0) + 1;
+      var finalName = fileCounter[baseName] > 1 ? baseName.replace('.', '_' + fileCounter[baseName] + '.') : baseName;
+      var linesCnt = code.split('\n').length;
+
+      var card = document.createElement('div');
+      card.className = 'code-card';
+      var hdr = document.createElement('div');
+      hdr.className = 'code-hdr';
+      var titleSpan = document.createElement('span');
+      titleSpan.textContent = '📄 ' + finalName + ' (' + linesCnt + ' стр.)' + (isIncomplete ? ' [неполный]' : '');
+      hdr.appendChild(titleSpan);
+
+      var btns = document.createElement('div');
+      btns.style.display = 'flex';
+      btns.style.gap = '6px';
+      var bCopy = document.createElement('button');
+      bCopy.type = 'button';
+      bCopy.className = 'btn-sm';
+      bCopy.textContent = '📋 Копировать';
+      (function(cStr) { bCopy.onclick = function() { copyTextWithPromise(cStr); }; })(code);
+      var bDl = document.createElement('button');
+      bDl.type = 'button';
+      bDl.className = 'btn-sm';
+      bDl.textContent = '💾 Скачать';
+      (function(fName, cStr) { bDl.onclick = function() { downloadCodeFile(fName, cStr); }; })(finalName, code);
+
+      btns.appendChild(bCopy);
+      btns.appendChild(bDl);
+      hdr.appendChild(btns);
+      card.appendChild(hdr);
+
+      var pre = document.createElement('pre');
+      pre.className = 'code-pre';
+      pre.textContent = code;
+      card.appendChild(pre);
+
+      container.appendChild(card);
+      lastIdx = fenceRegex.lastIndex;
+    }
+
+    if (lastIdx < str.length) {
+      appendSafeMarkdownBlock(container, str.slice(lastIdx));
+    }
+  };
+
+  // 2. Кнопка «🧠 Сводный ответ (Итог всех ИИ)» для сообщений с >= 2 готовыми ответами
+  window.synthesizeMultiResponses = function(aiMsgId) {
+    var chat = getActiveChat();
+    if (!chat) return;
+    var msgIdx = chat.messages.findIndex(function(m) { return m.id === aiMsgId; });
+    if (msgIdx === -1) return;
+    var aiMsg = chat.messages[msgIdx];
+    var userMsg = chat.messages[msgIdx - 1];
+
+    var doneEntries = Object.keys(aiMsg.responses || {}).map(function(k) {
+      return aiMsg.responses[k];
+    }).filter(function(r) {
+      return (r.status === 'done' || r.status === 'incomplete') && r.text && r.modelId !== 'summary_synthesizer';
+    });
+
+    if (doneEntries.length < 2) {
+      showToast('Для сводного ответа нужно минимум 2 готовых ответа моделей.', true);
+      return;
+    }
+
+    var eligible = getEligibleModels('economy');
+    if (!eligible.length) {
+      showToast('Нет доступной бесплатной модели для формирования сводки.', true);
+      return;
+    }
+    var synthModel = eligible[0];
+
+    var combinedText = 'Пользователь задал вопрос:\n«' + (userMsg ? userMsg.rawText : '') + '»\n\n' +
+      'Ниже приведены ответы от ' + doneEntries.length + ' разных нейросетей:\n\n' +
+      doneEntries.map(function(r, idx) {
+        return '=== МОДЕЛЬ ' + (idx + 1) + ': ' + r.label + ' ===\n' + r.text;
+      }).join('\n\n') +
+      '\n\nЗАДАЧА: Объедини лучшие идеи из всех ответов в один чёткий, структурированный и максимально точный итоговый ответ на русском языке. Если между моделями есть противоречия или ошибки — явно укажи на них в конце.';
+
+    aiMsg.responses['summary_synthesizer'] = {
+      modelId: 'summary_synthesizer',
+      label: '🧠 Сводный итог (' + synthModel.label + ')',
+      billing: synthModel.billing,
+      status: 'pending',
+      text: '',
+      warnings: ['Дополнительный запрос на объединение ' + doneEntries.length + ' ответов'],
+      usage: null,
+      attemptId: 1
+    };
+    aiMsg.activeTab = 'summary_synthesizer';
+    renderMessages(true);
+    setGeneratingUI(true);
+
+    var ctrl = new AbortController();
+    appState.activeControllers[aiMsg.id + '_synth'] = ctrl;
+
+    callModelAdapter(synthModel, [{ role: 'user', fullPrompt: combinedText }], '', ctrl.signal, null)
+      .then(function(res) {
+        var rObj = aiMsg.responses['summary_synthesizer'];
+        rObj.text = res.text;
+        rObj.status = 'done';
+        rObj.usage = res.usage;
+        saveChatsToStorage();
+        renderMessages(true);
+      })
+      .catch(function(err) {
+        var rObj = aiMsg.responses['summary_synthesizer'];
+        rObj.status = 'err';
+        rObj.text = 'Ошибка сводки: ' + (err.message || 'сбой');
+        saveChatsToStorage();
+        renderMessages(true);
+      })
+      .finally(function() {
+        delete appState.activeControllers[aiMsg.id + '_synth'];
+        setGeneratingUI(false);
+      });
+  };
+
+  var origRenderMessages = renderMessages;
+  renderMessages = function(preserveScroll) {
+    origRenderMessages(preserveScroll);
+    var chat = getActiveChat();
+    if (!chat) return;
+    var bubbles = document.querySelectorAll('#messagesBox .msg.ai .bubble');
+    var aiMsgs = chat.messages.filter(function(m) { return m.role === 'assistant'; });
+
+    aiMsgs.forEach(function(aiMsg, idx) {
+      var bEl = bubbles[idx];
+      if (!bEl) return;
+      var readyCount = Object.keys(aiMsg.responses || {}).filter(function(k) {
+        var st = aiMsg.responses[k].status;
+        return (st === 'done' || st === 'incomplete') && k !== 'summary_synthesizer';
+      }).length;
+
+      if (readyCount >= 2 && !aiMsg.responses['summary_synthesizer']) {
+        var bar = document.createElement('div');
+        bar.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-sm btn-primary';
+        btn.textContent = '🧠 Сводный ответ (объединить ' + readyCount + ' ИИ)';
+        btn.onclick = function() { window.synthesizeMultiResponses(aiMsg.id); };
+        bar.appendChild(btn);
+        bEl.appendChild(bar);
+      }
+    });
+  };
+
+  // 3. Выбор бесплатной модели OpenRouter в окне настроек (DeepSeek R1 / Gemma 3 / Llama 3.3)
+  var orInp = document.getElementById('keyOpenrouter');
+  if (orInp && orInp.parentNode && !document.getElementById('orFreeModelSel')) {
+    var sel = document.createElement('select');
+    sel.id = 'orFreeModelSel';
+    sel.style.cssText = 'width:100%;margin-top:5px;font-size:12.5px;';
+    [
+      { id: 'deepseek/deepseek-r1:free', name: 'OpenRouter: DeepSeek R1 (Free)' },
+      { id: 'google/gemma-3-27b-it:free', name: 'OpenRouter: Google Gemma 3 27B (Free)' },
+      { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'OpenRouter: Llama 3.3 70B (Free)' },
+      { id: 'qwen/qwen-2.5-72b-instruct:free', name: 'OpenRouter: Qwen 2.5 72B (Free)' }
+    ].forEach(function(opt) {
+      var o = document.createElement('option');
+      o.value = opt.id;
+      o.textContent = opt.name;
+      sel.appendChild(o);
+    });
+    sel.onchange = function() {
+      var mObj = MODEL_REGISTRY.find(function(x) { return x.provider === 'openrouter'; });
+      if (mObj) {
+        mObj.id = sel.value;
+        mObj.label = sel.options[sel.selectedIndex].textContent;
+        renderSettingsModal();
+      }
+    };
+    orInp.parentNode.appendChild(sel);
+  }
+
+  renderMessages(false);
+})();
 </script>
 </body>
 </html>
