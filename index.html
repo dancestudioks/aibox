@@ -1723,10 +1723,10 @@ function bindEvents() {
       .catch(function() { showToast('❌ Не удалось подключиться к шлюзу', true); });
   };
 
-  document.getElementById('exportBtn').onclick = function() {
+    document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.4',
+      version: 'AIbox-4.5',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
@@ -1745,6 +1745,7 @@ function bindEvents() {
         if (!parsed || !Array.isArray(parsed.chats)) throw new Error('Некорректный формат файла истории');
         appState.chats = parsed.chats;
         appState.activeChatId = appState.chats.at(0) ? appState.chats.at(0).id : null;
+        setFocusedModel(null);
         if (!appState.activeChatId) createNewChat(true);
         saveChatsToStorage();
         renderChatList();
