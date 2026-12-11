@@ -750,8 +750,11 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
     };
   }
 
-  return fetch(proxyUrl, {
+    return fetch(proxyUrl, {
     method: 'POST',
+    mode: 'cors',
+    credentials: 'omit',
+    redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     signal: abortSignal,
     body: JSON.stringify({
