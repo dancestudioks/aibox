@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.6 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.7 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -161,7 +161,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.6</span>
+    <span class="brand">AIbox v4.7</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -306,8 +306,8 @@ var OPENROUTER_IQ_CASCADE = [
 ];
 
 var MODEL_REGISTRY = [
-  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'command-r-plus-08-2024', provider: 'cohere', label: 'Cohere • Command R+ (Free)', billing: 'free', maxChars: 32000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 6500, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'command-a-03-2025', provider: 'cohere', label: 'Cohere • Command A (Free)', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • Авто-каскад (DeepSeek → Qwen → Llama → Gemma)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
@@ -729,9 +729,9 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
   if (isGemma) {
     sysPrompt += '\nСТРОГОЕ ПРАВИЛО: Никаких рассуждений, размышлений, вступлений, приветствий и пересказа вопроса. Выдавай сразу готовый, точный и структурированный результат.';
   }
-    if (webContext) {
-    var safeWebCtx = (prov === 'groq' && webContext.length > 4500)
-      ? (webContext.slice(0, 4500) + '\n[...текст сокращён под лимит Groq...]')
+  if (webContext) {
+    var safeWebCtx = (prov === 'groq' && webContext.length > 2500)
+      ? (webContext.slice(0, 2500) + '\n[...текст сокращён под лимит Groq...]')
       : webContext;
     sysPrompt += '\n\nВАЖНО: Содержимое указанных пользователем веб-страниц и актуальные результаты поиска УЖЕ загружены системой и приведены ниже. ' +
       'КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО отвечать, что у тебя нет доступа к интернету или ты не можешь переходить по ссылкам. ' +
@@ -833,7 +833,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       temperature: 0.3
     };
     if (prov === 'groq') {
-      payloadObj.max_tokens = 850;
+      payloadObj.max_tokens = 700;
     }
   }
 
@@ -1478,6 +1478,47 @@ function synthesizeMultiResponses(aiMsgId) {
     });
 }
 
+function downloadAllResponsesTxt(aiMsgId) {
+  var chat = getActiveChat();
+  if (!chat) return;
+  var msgIdx = chat.messages.findIndex(function(m) { return m.id === aiMsgId; });
+  if (msgIdx === -1) return;
+  var aiMsg = chat.messages.at(msgIdx);
+  var userMsg = chat.messages.at(msgIdx - 1);
+
+  var readyEntries = Object.keys(aiMsg.responses || {}).map(function(k) {
+    return aiMsg.responses[k];
+  }).filter(function(r) {
+    return (r.status === 'done' || r.status === 'incomplete') && r.text;
+  });
+
+  if (!readyEntries.length) {
+    showToast('Нет готовых ответов для сохранения.', true);
+    return;
+  }
+
+  var lines = [];
+  lines.push('AIbox — Выгрузка ответов нейросетей (' + new Date().toLocaleString('ru-RU') + ')');
+  lines.push('====================================================================');
+  if (userMsg && userMsg.rawText) {
+    lines.push('ЗАПРОС ПОЛЬЗОВАТЕЛЯ:');
+    lines.push(userMsg.rawText);
+    lines.push('====================================================================');
+  }
+
+  readyEntries.forEach(function(r, idx) {
+    lines.push('');
+    lines.push('[' + (idx + 1) + ' из ' + readyEntries.length + '] МОДЕЛЬ: ' + r.label + ' [' + r.billing + ']');
+    lines.push('--------------------------------------------------------------------');
+    lines.push(String(r.text || '').trim());
+    lines.push('');
+  });
+
+  var fileName = 'AIbox_answers_' + new Date().toISOString().slice(0, 10) + '_' + Date.now().toString().slice(-4) + '.txt';
+  downloadCodeFile(fileName, lines.join('\n'));
+  showToast('Сохранено ответов в файл: ' + readyEntries.length);
+}
+
 function renderMessages(preserveScroll) {
   var box = document.getElementById('messagesBox');
   if (!box) return;
@@ -1488,7 +1529,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.6 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.7 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -1661,21 +1702,37 @@ function renderMessages(preserveScroll) {
       bubble.appendChild(meta);
     }
 
-    var readyCount = keys.filter(function(k) {
+        var readyCount = keys.filter(function(k) {
       var st = msg.responses[k].status;
       return (st === 'done' || st === 'incomplete') && k !== 'summary_synthesizer';
     }).length;
 
-    if (readyCount >= 2 && !msg.responses['summary_synthesizer']) {
-      var synthBar = document.createElement('div');
-      synthBar.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;';
-      var synthBtn = document.createElement('button');
-      synthBtn.type = 'button';
-      synthBtn.className = 'btn-sm btn-primary';
-      synthBtn.textContent = '🧠 Сводный ответ (объединить ' + readyCount + ' ИИ)';
-      synthBtn.onclick = function() { synthesizeMultiResponses(msg.id); };
-      synthBar.appendChild(synthBtn);
-      bubble.appendChild(synthBar);
+    var totalAnyReady = keys.filter(function(k) {
+      var st = msg.responses[k].status;
+      return (st === 'done' || st === 'incomplete') && msg.responses[k].text;
+    }).length;
+
+    if (totalAnyReady >= 1) {
+      var actionsBar = document.createElement('div');
+      actionsBar.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;';
+
+      var saveAllTxtBtn = document.createElement('button');
+      saveAllTxtBtn.type = 'button';
+      saveAllTxtBtn.className = 'btn-sm';
+      saveAllTxtBtn.textContent = '💾 Сохранить все ответы (.txt)';
+      saveAllTxtBtn.onclick = function() { downloadAllResponsesTxt(msg.id); };
+      actionsBar.appendChild(saveAllTxtBtn);
+
+      if (readyCount >= 2 && !msg.responses['summary_synthesizer']) {
+        var synthBtn = document.createElement('button');
+        synthBtn.type = 'button';
+        synthBtn.className = 'btn-sm btn-primary';
+        synthBtn.textContent = '🧠 Сводный ответ (объединить ' + readyCount + ' ИИ)';
+        synthBtn.onclick = function() { synthesizeMultiResponses(msg.id); };
+        actionsBar.appendChild(synthBtn);
+      }
+
+      bubble.appendChild(actionsBar);
     }
 
     wrap.appendChild(bubble);
@@ -1900,7 +1957,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.6',
+      version: 'AIbox-4.7',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
