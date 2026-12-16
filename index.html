@@ -729,10 +729,13 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
   if (isGemma) {
     sysPrompt += '\nСТРОГОЕ ПРАВИЛО: Никаких рассуждений, размышлений, вступлений, приветствий и пересказа вопроса. Выдавай сразу готовый, точный и структурированный результат.';
   }
-  if (webContext) {
+    if (webContext) {
+    var safeWebCtx = (prov === 'groq' && webContext.length > 4500)
+      ? (webContext.slice(0, 4500) + '\n[...текст сокращён под лимит Groq...]')
+      : webContext;
     sysPrompt += '\n\nВАЖНО: Содержимое указанных пользователем веб-страниц и актуальные результаты поиска УЖЕ загружены системой и приведены ниже. ' +
       'КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО отвечать, что у тебя нет доступа к интернету или ты не можешь переходить по ссылкам. ' +
-      'Опирайся на загруженные ниже материалы как на факты:\n\n' + webContext;
+      'Опирайся на загруженные ниже материалы как на факты:\n\n' + safeWebCtx;
   }
 
   var built = buildProviderHistory(chatMessages, modelObj.id, modelObj.maxChars || 16000, continueFromRespKey, !!webContext);
@@ -820,7 +823,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       completionOptions: { stream: false, temperature: 0.3, maxTokens: 4000 },
       messages: yMsgs
     };
-  } else {
+   } else {
     var oaiMsgs = [{ role: 'system', content: sysPrompt }].concat(turns.map(function(t) {
       return { role: t.role, content: t.content };
     }));
@@ -829,6 +832,9 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       messages: oaiMsgs,
       temperature: 0.3
     };
+    if (prov === 'groq') {
+      payloadObj.max_tokens = 850;
+    }
   }
 
   return fetch(proxyUrl, {
