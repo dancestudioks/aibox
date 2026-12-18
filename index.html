@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.1 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.2 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -161,7 +161,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.1</span>
+    <span class="brand">AIbox v4.8.2</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -605,9 +605,31 @@ function stripModelThinking(text) {
   var s = String(text || '');
   s = s.replace(/<think>[\s\S]*?<\/think>/gi, '');
   s = s.replace(/^(?:\*{0,2}(?:Рассуждения|Ход мыслей|Мысли|Thinking|Reasoning)\*{0,2}\s*:[\s\S]*?\n\s*\n)/i, '');
-  if (/^\s*\*\s+User wants/i.test(s)) {
-    var ruMatch = s.search(/\n[А-ЯЁ][а-яё]/);
-    if (ruMatch !== -1) s = s.slice(ruMatch + 1);
+
+  // Если ответ начинается с английского списка рассуждений Gemma (* User wants / * Role / * Constraint...)
+  if (/^\s*[\*\-]\s+[A-Za-z]/.test(s)) {
+    var lines = s.split('\n');
+    var cleanStartIdx = -1;
+    for (var i = 0; i < lines.length; i++) {
+      var trimmed = lines[i].trim();
+      if (!trimmed) continue;
+      // Пропускаем строки английского плана (* ... без кириллицы в начале)
+      if (/^[\*\-]\s+[A-Za-z"]/.test(trimmed)) continue;
+      // Находим первую строку чистого русского ответа (без обёртки * "...")
+      if (/^[А-ЯЁ0-9#]/.test(trimmed)) {
+        cleanStartIdx = i;
+        break;
+      }
+    }
+    if (cleanStartIdx !== -1) {
+      s = lines.slice(cleanStartIdx).join('\n');
+    } else {
+      // Если весь ответ остался внутри последнего русского пункта с кавычками (* "Я не могу...")
+      var lastQuotedRu = s.match(/[\*\-]\s+"([А-ЯЁ][^"]+)"/);
+      if (lastQuotedRu && lastQuotedRu[1]) {
+        s = lastQuotedRu[1];
+      }
+    }
   }
   return s.trim();
 }
@@ -842,7 +864,13 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       if (contents.length > 0 && contents.at(0).parts && contents.at(0).parts.at(0)) {
         contents.at(0).parts.at(0).text = sysPrompt + '\n\n' + contents.at(0).parts.at(0).text;
       }
-      payloadObj = { contents: contents, generationConfig: { temperature: 0.3 } };
+      payloadObj = {
+        contents: contents,
+        generationConfig: {
+          temperature: 0.3,
+          thinkingConfig: { includeThoughts: false }
+        }
+      };
     } else {
       payloadObj = {
         systemInstruction: { parts: [{ text: sysPrompt }] },
@@ -1585,7 +1613,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.1 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.2 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -2062,7 +2090,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.1',
+      version: 'AIbox-4.8.2',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
