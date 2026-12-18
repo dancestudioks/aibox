@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.7 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -161,7 +161,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.7</span>
+    <span class="brand">AIbox v4.8</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -306,7 +306,7 @@ var OPENROUTER_IQ_CASCADE = [
 ];
 
 var MODEL_REGISTRY = [
-  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 6500, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 13500, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'command-a-03-2025', provider: 'cohere', label: 'Cohere • Command A (Free)', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
@@ -501,6 +501,34 @@ function scanTextForSecrets(text) {
   return false;
 }
 
+function splitTextIntoSmartChunks(text, maxChunkChars) {
+  var str = String(text || '');
+  var limit = maxChunkChars || 12000;
+  if (str.length <= limit) return [str];
+
+  var lines = str.split('\n');
+  var chunks = [];
+  var curLines = [];
+  var curLen = 0;
+
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var addLen = line.length + 1;
+    if (curLines.length > 0 && (curLen + addLen) > limit) {
+      chunks.push(curLines.join('\n'));
+      curLines = [line];
+      curLen = addLen;
+    } else {
+      curLines.push(line);
+      curLen += addLen;
+    }
+  }
+  if (curLines.length > 0) {
+    chunks.push(curLines.join('\n'));
+  }
+  return chunks;
+}
+
 function handleFilesSelected(fileList) {
   var files = Array.prototype.slice.call(fileList || new Array());
   files.forEach(function(file) {
@@ -522,11 +550,17 @@ function handleFilesSelected(fileList) {
         var allow = confirm('⚠️ В файле «' + file.name + '» обнаружен фрагмент, похожий на API-ключ или приватный токен! Всё равно прикрепить?');
         if (!allow) return;
       }
+      var chunks = splitTextIntoSmartChunks(content, 12000);
       appState.attachments.push({
         name: file.name,
         sizeKb: Math.max(1, Math.round(file.size / 1024)),
-        content: content
+        content: content,
+        chunks: chunks,
+        selectedChunkIdx: 0
       });
+      if (chunks.length > 1) {
+        showToast('✂️ Файл «' + file.name + '» разбит на ' + chunks.length + ' логических частей');
+      }
       renderAttachments();
     };
     reader.readAsText(file);
@@ -833,7 +867,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       temperature: 0.3
     };
     if (prov === 'groq') {
-      payloadObj.max_tokens = 700;
+      payloadObj.max_tokens = 650;
     }
   }
 
@@ -1054,7 +1088,16 @@ function sendPromptMessage(continueFromRespKey) {
   var fullPrompt = rawText;
   if (filesCopy.length) {
     var filesBlock = filesCopy.map(function(f) {
-      return '\n\n--- НАЧАЛО ФАЙЛА: ' + f.name + ' ---\n' + f.content + '\n--- КОНЕЦ ФАЙЛА: ' + f.name + ' ---';
+      var chArr = (Array.isArray(f.chunks) && f.chunks.length) ? f.chunks : [f.content];
+      var idx = Math.min(Math.max(0, Number(f.selectedChunkIdx || 0)), chArr.length - 1);
+      var partBody = chArr[idx];
+      if (chArr.length > 1) {
+        return '\n\n--- НАЧАЛО ФАЙЛА: ' + f.name + ' (ЧАСТЬ ' + (idx + 1) + ' ИЗ ' + chArr.length + ') ---\n' +
+          '[СИСТЕМНАЯ ПОМЕТКА: Это часть ' + (idx + 1) + ' из ' + chArr.length + ' большого файла, разрезанного по границам строк под лимит окна. Анализируй строго этот фрагмент, не считая начало или конец фрагмента обрывом или синтаксической ошибкой.]\n\n' +
+          partBody +
+          '\n--- КОНЕЦ ЧАСТИ ' + (idx + 1) + ' ИЗ ' + chArr.length + ' ФАЙЛА: ' + f.name + ' ---';
+      }
+      return '\n\n--- НАЧАЛО ФАЙЛА: ' + f.name + ' ---\n' + partBody + '\n--- КОНЕЦ ФАЙЛА: ' + f.name + ' ---';
     }).join('');
     fullPrompt += filesBlock;
   }
@@ -1083,7 +1126,15 @@ function sendPromptMessage(continueFromRespKey) {
   if (!continueFromRespKey) {
     inp.value = '';
     inp.style.height = 'auto';
-    appState.attachments = new Array();
+    appState.attachments = appState.attachments.filter(function(f) {
+      var chArr = (Array.isArray(f.chunks) && f.chunks.length) ? f.chunks : [f.content];
+      var nextIdx = Number(f.selectedChunkIdx || 0) + 1;
+      if (chArr.length > 1 && nextIdx < chArr.length) {
+        f.selectedChunkIdx = nextIdx;
+        return true;
+      }
+      return false;
+    });
     renderAttachments();
   }
 
@@ -1529,7 +1580,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.7 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -1762,12 +1813,61 @@ function renderAttachments() {
   appState.attachments.forEach(function(f, idx) {
     var chip = document.createElement('span');
     chip.className = 'attach-chip';
-    chip.textContent = '📄 ' + f.name + ' (' + f.sizeKb + ' КБ) ';
+
+    var chArr = (Array.isArray(f.chunks) && f.chunks.length) ? f.chunks : [f.content];
+    var curIdx = Math.min(Math.max(0, Number(f.selectedChunkIdx || 0)), chArr.length - 1);
+
+    var lbl = document.createElement('span');
+    lbl.textContent = '📄 ' + f.name + ' (' + f.sizeKb + ' КБ)';
+    chip.appendChild(lbl);
+
+    if (chArr.length > 1) {
+      var prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'btn-sm';
+      prevBtn.style.padding = '1px 6px';
+      prevBtn.textContent = '◀';
+      prevBtn.disabled = (curIdx <= 0);
+      prevBtn.onclick = function() {
+        f.selectedChunkIdx = Math.max(0, curIdx - 1);
+        renderAttachments();
+      };
+      chip.appendChild(prevBtn);
+
+      var selPart = document.createElement('select');
+      selPart.style.cssText = 'padding:2px 6px;font-size:12px;border-radius:6px;';
+      for (var p = 0; p < chArr.length; p++) {
+        var opt = document.createElement('option');
+        opt.value = String(p);
+        opt.textContent = 'Часть ' + (p + 1) + ' из ' + chArr.length;
+        if (p === curIdx) opt.selected = true;
+        selPart.appendChild(opt);
+      }
+      selPart.onchange = function() {
+        f.selectedChunkIdx = Number(selPart.value) || 0;
+        renderAttachments();
+      };
+      chip.appendChild(selPart);
+
+      var nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'btn-sm';
+      nextBtn.style.padding = '1px 6px';
+      nextBtn.textContent = '▶';
+      nextBtn.disabled = (curIdx >= chArr.length - 1);
+      nextBtn.onclick = function() {
+        f.selectedChunkIdx = Math.min(chArr.length - 1, curIdx + 1);
+        renderAttachments();
+      };
+      chip.appendChild(nextBtn);
+    }
+
     var del = document.createElement('button');
     del.type = 'button';
     del.className = 'btn-sm';
     del.style.padding = '1px 5px';
     del.textContent = '×';
+    del.title = 'Убрать файл';
     del.onclick = function() {
       appState.attachments.splice(idx, 1);
       renderAttachments();
@@ -1957,7 +2057,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.7',
+      version: 'AIbox-4.8',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
