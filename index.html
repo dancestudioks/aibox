@@ -150,7 +150,20 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .status-dot.ok { background: var(--ok); }
 .status-dot.err { background: var(--err); }
 .status-dot.pause { background: var(--warn); }
-.toast-wrap { position: fixed; top: 62px; right: 14px; z-index: 80; display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.toast-wrap {
+  position: fixed;
+  top: 62px;
+  right: 14px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  background: #1e293b;
 .toast { background: #1e293b; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
 .toast.err { border-color: var(--err); background: #450a0a; }
 </style>
@@ -210,7 +223,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
         <div class="input-row">
           <button type="button" id="attachBtn" title="Прикрепить файлы кода или текста" aria-label="Прикрепить файлы">📎</button>
           <input type="file" id="fileInput" multiple accept=".txt,.html,.js,.gs,.css,.json,.md,.csv,.py,.xml,.sql,.ts" class="hidden">
-          <textarea id="promptInput" rows="1" placeholder="Введите задачу... (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+        <textarea id="promptInput" rows="1" spellcheck="false" placeholder="Введите задачу... (Enter — отправить, Shift+Enter — новая строка)"></textarea>
           <button type="button" class="btn-primary" id="sendBtn">Отправить</button>
           <button type="button" class="btn-danger hidden" id="stopBtn">⏹ Стоп</button>
         </div>
@@ -607,16 +620,14 @@ function stripModelThinking(text) {
   s = s.replace(/^(?:\*{0,2}(?:Рассуждения|Ход мыслей|Мысли|Thinking|Reasoning)\*{0,2}\s*:[\s\S]*?\n\s*\n)/i, '');
 
   // Если ответ начинается с английского списка рассуждений Gemma (* User wants / * Role / * Constraint...)
-  if (/^\s*[\*\-]\s+[A-Za-z]/.test(s)) {
+  if (/^\s*(?:[\*\-]|\d+\.)\s+\*?[A-Za-z]/.test(s)) {
     var lines = s.split('\n');
     var cleanStartIdx = -1;
     for (var i = 0; i < lines.length; i++) {
       var trimmed = lines[i].trim();
       if (!trimmed) continue;
-      // Пропускаем строки английского плана (* ... без кириллицы в начале)
-      if (/^[\*\-]\s+[A-Za-z"]/.test(trimmed)) continue;
-      // Находим первую строку чистого русского ответа (без обёртки * "...")
-      if (/^[А-ЯЁ0-9#]/.test(trimmed)) {
+      if (/^(?:[\*\-]|\d+\.)\s+\*?[A-Za-z"]/.test(trimmed)) continue;
+      if (/^(?:\*{0,2}[А-ЯЁ#]|[0-9]+\.\s+\*{0,2}[А-ЯЁ])/.test(trimmed)) {
         cleanStartIdx = i;
         break;
       }
