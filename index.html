@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.1 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -161,7 +161,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8</span>
+    <span class="brand">AIbox v4.8.1</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -605,6 +605,10 @@ function stripModelThinking(text) {
   var s = String(text || '');
   s = s.replace(/<think>[\s\S]*?<\/think>/gi, '');
   s = s.replace(/^(?:\*{0,2}(?:Рассуждения|Ход мыслей|Мысли|Thinking|Reasoning)\*{0,2}\s*:[\s\S]*?\n\s*\n)/i, '');
+  if (/^\s*\*\s+User wants/i.test(s)) {
+    var ruMatch = s.search(/\n[А-ЯЁ][а-яё]/);
+    if (ruMatch !== -1) s = s.slice(ruMatch + 1);
+  }
   return s.trim();
 }
 
@@ -759,9 +763,10 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
   var prov = modelObj.provider;
   var nowStr = new Date().toLocaleString('ru-RU');
   var isGemma = modelObj.id.toLowerCase().indexOf('gemma') !== -1;
-  var sysPrompt = 'Ты полезный ИИ-ассистент разработчика. Текущая дата и время: ' + nowStr + '. Отвечай на русском языке.';
+  var sysPrompt = 'Ты полезный ИИ-ассистент разработчика. Текущая дата и время: ' + nowStr + '. ' +
+    'ОБЯЗАТЕЛЬНО отвечай ИСКЛЮЧИТЕЛЬНО на русском языке (кириллицей). Никогда не используй арабский, китайский или другие иностранные языки в ответе.';
   if (isGemma) {
-    sysPrompt += '\nСТРОГОЕ ПРАВИЛО: Никаких рассуждений, размышлений, вступлений, приветствий и пересказа вопроса. Выдавай сразу готовый, точный и структурированный результат.';
+    sysPrompt += '\nСТРОГОЕ ПРАВИЛО: Никаких рассуждений, размышлений, вступлений, приветствий и пересказа вопроса. Не пиши пункты плана на английском. Выдавай сразу готовый результат на русском языке.';
   }
   if (webContext) {
     var safeWebCtx = (prov === 'groq' && webContext.length > 2500)
@@ -1580,7 +1585,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.1 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -2057,7 +2062,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8',
+      version: 'AIbox-4.8.1',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
