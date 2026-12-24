@@ -161,10 +161,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   max-width: 360px;
   pointer-events: none;
 }
-.toast {
-  pointer-events: auto;
-  background: #1e293b;
-.toast { background: #1e293b; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+.toast { pointer-events: auto; background: #1e293b; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
 .toast.err { border-color: var(--err); background: #450a0a; }
 </style>
 </head>
@@ -322,6 +319,7 @@ var MODEL_REGISTRY = [
   { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 13500, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'command-a-03-2025', provider: 'cohere', label: 'Cohere • Command A (Free)', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'gemini-4-hydrogen', provider: 'gemini', label: 'Google AI Studio • Gemini (Free BYOK)', billing: 'free', maxChars: 64000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • Авто-каскад (DeepSeek → Qwen → Llama → Gemma)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
@@ -343,7 +341,7 @@ var appState = {
     proxyUrl: '',
     localUrl: 'http://localhost:11434/v1/chat/completions',
     yandexFolder: '',
-    enabledModelIds: ['llama-3.1-8b-instant', 'command-r-plus-08-2024', 'gemma-3-27b-it', 'yandexgpt-lite', 'deepseek/deepseek-r1:free']
+    enabledModelIds: ['llama-3.1-8b-instant', 'command-a-03-2025', 'gemma-3-27b-it', 'gemini-4-hydrogen', 'yandexgpt-lite', 'deepseek/deepseek-r1:free']
   },
   keys: {
     proxySecret: '',
