@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.3 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.4 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.3</span>
+    <span class="brand">AIbox v4.8.4</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -1622,7 +1622,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.3 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.4 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -2099,7 +2099,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.3',
+      version: 'AIbox-4.8.4',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
