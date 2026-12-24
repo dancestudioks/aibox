@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.4 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.5 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.4</span>
+    <span class="brand">AIbox v4.8.5</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -274,6 +274,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
         <input type="password" id="keyOpenrouter" style="width:100%;margin-top:3px;">
       </div>
       <div>
+        <label for="keyUnorouter" style="font-size:12.5px;color:var(--muted);">UnoRouter API Key (DeepSeek :free)</label>
+        <input type="password" id="keyUnorouter" style="width:100%;margin-top:3px;">
+      </div>
+      <div>
         <label for="keyYandex" style="font-size:12.5px;color:var(--muted);">Yandex Cloud API Key</label>
         <input type="password" id="keyYandex" style="width:100%;margin-top:3px;">
       </div>
@@ -314,14 +318,20 @@ var OPENROUTER_IQ_CASCADE = [
   { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'OpenRouter • #3 Llama 3.3 70B (Free)' },
   { id: 'google/gemma-3-27b-it:free', name: 'OpenRouter • #4 Gemma 3 27B (Free)' }
 ];
+var UNOROUTER_DEEPSEEK_CASCADE = [
+  { id: 'deepseek-v4.1-flash-1017:free', name: 'UnoRouter • #1 DeepSeek V4.1 Flash (Free)' },
+  { id: 'deepseek-chat:free', name: 'UnoRouter • #2 DeepSeek Chat (Free)' },
+  { id: 'deepseek-v4-pro:free', name: 'UnoRouter • #3 DeepSeek V4 Pro (Free)' }
+];
 
 var MODEL_REGISTRY = [
-  { id: 'llama-3.1-8b-instant', provider: 'groq', label: 'Groq • Llama / Qwen', billing: 'free', maxChars: 13500, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'openai/qwen3.8-27b', provider: 'groq', label: 'Groq • Qwen 3.8 27B / GPT-OSS 120B (Free)', billing: 'free', maxChars: 16000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'command-a-03-2025', provider: 'cohere', label: 'Cohere • Command A (Free)', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemini-4-hydrogen', provider: 'gemini', label: 'Google AI Studio • Gemini (Free BYOK)', billing: 'free', maxChars: 64000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • Авто-каскад (DeepSeek → Qwen → Llama → Gemma)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'deepseek-v4.1-flash-1017:free', provider: 'unorouter', label: 'UnoRouter • DeepSeek Авто-каскад (:free)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'llama3.2', provider: 'local', label: 'Ollama • Локальная модель', billing: 'local', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' }
 ];
@@ -341,7 +351,7 @@ var appState = {
     proxyUrl: '',
     localUrl: 'http://localhost:11434/v1/chat/completions',
     yandexFolder: '',
-    enabledModelIds: ['llama-3.1-8b-instant', 'command-a-03-2025', 'gemma-3-27b-it', 'gemini-4-hydrogen', 'yandexgpt-lite', 'deepseek/deepseek-r1:free']
+    enabledModelIds: ['openai/qwen3.8-27b', 'command-a-03-2025', 'gemma-3-27b-it', 'gemini-4-hydrogen', 'yandexgpt-lite', 'deepseek/deepseek-r1:free', 'deepseek-v4.1-flash-1017:free']
   },
   keys: {
     proxySecret: '',
@@ -350,6 +360,7 @@ var appState = {
     gemini: '',
     mistral: '',
     openrouter: '',
+    unorouter: '',
     yandex: ''
   }
 };
@@ -987,7 +998,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
 }
 
 function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, continueFromRespKey) {
-  if (modelObj.provider !== 'openrouter') {
+  if (modelObj.provider !== 'openrouter' && modelObj.provider !== 'unorouter') {
     return executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSignal, continueFromRespKey)
       .then(function(res) {
         modelObj.status = 'ok';
@@ -1011,6 +1022,10 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
       });
   }
 
+  var cascadeList = (modelObj.provider === 'unorouter')
+    ? UNOROUTER_DEEPSEEK_CASCADE
+    : OPENROUTER_IQ_CASCADE;
+  var routerTitle = (modelObj.provider === 'unorouter') ? 'UnoRouter' : 'OpenRouter';
   var idx = 0;
   var lastErr = null;
 
@@ -1020,13 +1035,13 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
       ab.code = 'TIMEOUT';
       return Promise.reject(ab);
     }
-    if (idx >= OPENROUTER_IQ_CASCADE.length) {
+    if (idx >= cascadeList.length) {
       modelObj.status = 'err';
-      modelObj.lastError = (lastErr && lastErr.message) || 'Все 4 модели в каскаде OpenRouter недоступны';
+      modelObj.lastError = (lastErr && lastErr.message) || ('Все модели в каскаде ' + routerTitle + ' недоступны');
       return Promise.reject(lastErr || new Error(modelObj.lastError));
     }
 
-    var tier = OPENROUTER_IQ_CASCADE[idx++];
+    var tier = cascadeList[idx++];
     var tempModel = Object.assign({}, modelObj, { id: tier.id, label: tier.name });
 
     return executeSingleGatewayCall(tempModel, chatMessages, webContext, abortSignal, continueFromRespKey)
@@ -1622,7 +1637,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.4 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.5 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -1968,6 +1983,7 @@ function renderSettingsModal() {
   document.getElementById('keyGemini').value = appState.keys.gemini || '';
   document.getElementById('keyMistral').value = appState.keys.mistral || '';
   document.getElementById('keyOpenrouter').value = appState.keys.openrouter || '';
+  document.getElementById('keyUnorouter').value = appState.keys.unorouter || '';
   document.getElementById('keyYandex').value = appState.keys.yandex || '';
   document.getElementById('yandexFolderInp').value = appState.prefs.yandexFolder || '';
   document.getElementById('localUrlInp').value = appState.prefs.localUrl || 'http://localhost:11434/v1/chat/completions';
@@ -2076,6 +2092,7 @@ function bindEvents() {
     appState.keys.gemini = document.getElementById('keyGemini').value.trim();
     appState.keys.mistral = document.getElementById('keyMistral').value.trim();
     appState.keys.openrouter = document.getElementById('keyOpenrouter').value.trim();
+    appState.keys.unorouter = document.getElementById('keyUnorouter').value.trim();
     appState.keys.yandex = document.getElementById('keyYandex').value.trim();
     appState.prefs.yandexFolder = document.getElementById('yandexFolderInp').value.trim();
     appState.prefs.localUrl = nextLocal;
@@ -2099,7 +2116,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.4',
+      version: 'AIbox-4.8.5',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
