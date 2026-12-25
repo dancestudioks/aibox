@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.6 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.7 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.6</span>
+    <span class="brand">AIbox v4.8.7</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -930,6 +930,15 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
     }
   }
 
+  var reqBodyStr = JSON.stringify({
+    secret: gwSecret,
+    provider: prov,
+    modelId: modelObj.id,
+    apiKey: apiKey,
+    folderId: appState.prefs.yandexFolder || '',
+    payload: payloadObj
+  });
+
   return fetch(proxyUrl, {
     method: 'POST',
     mode: 'cors',
@@ -937,16 +946,38 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
     redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     signal: abortSignal,
-    body: JSON.stringify({
-      secret: gwSecret,
-      provider: prov,
-      modelId: modelObj.id,
-      apiKey: apiKey,
-      folderId: appState.prefs.yandexFolder || '',
-      payload: payloadObj
-    })
+    body: reqBodyStr
   })
     .then(function(r) { return r.json(); })
+    .then(function(gw) {
+      if (gw && gw.status === 405) {
+        var fallbackBody = reqBodyStr;
+        if (fallbackBody.length >= 6500 && payloadObj && Array.isArray(payloadObj.messages) && payloadObj.messages.length > 2) {
+          var compactPayload = Object.assign({}, payloadObj, {
+            messages: [payloadObj.messages[0], payloadObj.messages[payloadObj.messages.length - 1]]
+          });
+          fallbackBody = JSON.stringify({
+            secret: gwSecret,
+            provider: prov,
+            modelId: modelObj.id,
+            apiKey: apiKey,
+            folderId: appState.prefs.yandexFolder || '',
+            payload: compactPayload
+          });
+        }
+        if (fallbackBody.length < 7500) {
+          var sep = proxyUrl.indexOf('?') === -1 ? '?' : '&';
+          return fetch(proxyUrl + sep + 'req=' + encodeURIComponent(fallbackBody), {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            signal: abortSignal
+          }).then(function(r2) { return r2.json(); });
+        }
+      }
+      return gw;
+    })
     .then(function(gw) {
       if (gw.status < 200 || gw.status >= 300) {
         throw classifyHttpError(gw.status, gw.body, gw.retryAfter);
@@ -1645,7 +1676,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.6 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.7 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -2124,7 +2155,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.6',
+      version: 'AIbox-4.8.7',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
