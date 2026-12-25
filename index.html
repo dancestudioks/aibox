@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.7 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.8 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.7</span>
+    <span class="brand">AIbox v4.8.8</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -327,7 +327,7 @@ var UNOROUTER_DEEPSEEK_CASCADE = [
 var MODEL_REGISTRY = [
   { id: 'openai/qwen3.8-27b', provider: 'groq', label: 'Groq • Qwen 3.8 27B / GPT-OSS 120B (Free)', billing: 'free', maxChars: 16000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'command-a-03-2025', provider: 'cohere', label: 'Cohere • Command A (Free)', billing: 'free', maxChars: 14000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
-  { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 3 27B (Free)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
+  { id: 'gemma-3-27b-it', provider: 'gemini', label: 'Google Gemma 4 (Free авто)', billing: 'free', maxChars: 48000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'gemini-4-hydrogen', provider: 'gemini', label: 'Google AI Studio • Gemini (Free BYOK)', billing: 'free', maxChars: 64000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'yandexgpt-lite', provider: 'yandex', label: 'YandexGPT Lite', billing: 'free', maxChars: 20000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'deepseek/deepseek-r1:free', provider: 'openrouter', label: 'OpenRouter • Авто-каскад (DeepSeek → Qwen → Llama → Gemma)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
@@ -515,6 +515,7 @@ function scanTextForSecrets(text) {
     /gsk_[a-zA-Z0-9]{20,}/,
     /AIza[0-9A-Za-z\-_]{30,}/,
     /ghp_[0-9A-Za-z]{30,}/,
+    /AQVN[0-9A-Za-z\-_]{20,}/,
     /-----BEGIN [A-Z ]*PRIVATE KEY-----/
   ];
   for (var i = 0; i < patterns.length; i++) {
@@ -908,11 +909,17 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       }
     }
   } else if (prov === 'yandex') {
+    var yFolder = String(appState.prefs.yandexFolder || '').trim();
+    if (!yFolder) {
+      var noFolderErr = new Error('Укажите Yandex Folder ID в настройках (⚙️ Ключи и модели)');
+      noFolderErr.code = 'AUTH_ERROR';
+      return Promise.reject(noFolderErr);
+    }
     var yMsgs = [{ role: 'system', text: sysPrompt }].concat(turns.map(function(t) {
       return { role: t.role, text: t.content };
     }));
     payloadObj = {
-      modelUri: 'gpt://' + String(appState.prefs.yandexFolder || '').trim() + '/' + modelObj.id,
+      modelUri: 'gpt://' + yFolder + '/' + modelObj.id,
       completionOptions: { stream: false, temperature: 0.3, maxTokens: 4000 },
       messages: yMsgs
     };
@@ -926,7 +933,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       temperature: 0.3
     };
     if (prov === 'groq') {
-      payloadObj.max_tokens = 650;
+      payloadObj.max_tokens = 2500;
     }
   }
 
@@ -953,6 +960,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
       if (gw && gw.status === 405) {
         var fallbackBody = reqBodyStr;
         if (fallbackBody.length >= 6500 && payloadObj && Array.isArray(payloadObj.messages) && payloadObj.messages.length > 2) {
+          warnings.push('История диалога сжата до последнего вопроса при повторе запроса через GET');
           var compactPayload = Object.assign({}, payloadObj, {
             messages: [payloadObj.messages[0], payloadObj.messages[payloadObj.messages.length - 1]]
           });
@@ -1085,7 +1093,7 @@ function callModelAdapter(modelObj, chatMessages, webContext, abortSignal, conti
     return executeSingleGatewayCall(tempModel, chatMessages, webContext, abortSignal, continueFromRespKey)
       .then(function(res) {
         modelObj.status = 'ok';
-        modelObj.lastError = 'Ответила: ' + tier.name.replace('OpenRouter • ', '');
+        modelObj.lastError = 'Ответила: ' + tier.name.replace(/^(?:OpenRouter|UnoRouter)\s*•\s*/, '');
         res.warnings = (res.warnings || new Array()).concat(['Сработала ступень каскада: ' + tier.name]);
         return res;
       })
@@ -1676,7 +1684,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.7 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.8 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -2155,7 +2163,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.7',
+      version: 'AIbox-4.8.8',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
