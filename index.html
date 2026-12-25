@@ -629,7 +629,12 @@ function stripModelThinking(text) {
   s = s.replace(/^(?:\*{0,2}(?:Рассуждения|Ход мыслей|Мысли|Thinking|Reasoning)\*{0,2}\s*:[\s\S]*?\n\s*\n)/i, '');
 
   // Если ответ начинается с английского списка рассуждений Gemma (* User wants / * Role / * Constraint...)
-  if (/^\s*(?:[\*\-]|\d+\.)\s+\*?[A-Za-z]/.test(s)) {
+if (/\*\s*(?:Language|Role|Constraint|User question|Identity)\s*:/i.test(s)) {
+  var ruTail = s.split(/\*\s*(?:Language|Role|Constraint|User question|Identity)\s*:[^\n]*/i).pop() || '';
+  ruTail = ruTail.replace(/^[A-Za-z0-9\s.,:;'"()\-–—]+(?=[А-ЯЁ])/, '').trim();
+  if (ruTail) s = ruTail;
+}
+if (/^\s*(?:[\*\-]|\d+\.)\s+\*?[A-Za-z]/.test(s)) {
     var lines = s.split('\n');
     var cleanStartIdx = -1;
     for (var i = 0; i < lines.length; i++) {
