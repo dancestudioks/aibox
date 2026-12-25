@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.9 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.10 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.9</span>
+    <span class="brand">AIbox v4.8.10</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -584,7 +584,7 @@ function handleFilesSelected(fileList) {
         var allow = confirm('⚠️ В файле «' + file.name + '» обнаружен фрагмент, похожий на API-ключ или приватный токен! Всё равно прикрепить?');
         if (!allow) return;
       }
-      var chunks = splitTextIntoSmartChunks(content, 12000);
+      var chunks = splitTextIntoSmartChunks(content, 22000);
       appState.attachments.push({
         name: file.name,
         sizeKb: Math.max(1, Math.round(file.size / 1024)),
@@ -1322,6 +1322,34 @@ function sendPromptMessage(continueFromRespKey) {
   });
 }
 
+function runAutoSendRemainingChunks() {
+  var hasMulti = appState.attachments.some(function(f) {
+    return Array.isArray(f.chunks) && f.chunks.length > 1;
+  });
+  if (!hasMulti) return;
+
+  var basePrompt = document.getElementById('promptInput').value.trim() ||
+    'Проанализируй эту часть файла на ошибки и предложи улучшения по функционалу.';
+
+  function step() {
+    if (document.getElementById('sendBtn').disabled) {
+      setTimeout(step, 1200);
+      return;
+    }
+    var stillAttached = appState.attachments.some(function(f) {
+      return Array.isArray(f.chunks) && f.chunks.length > 1;
+    });
+    if (!stillAttached) {
+      showToast('Все части файла отправлены!');
+      return;
+    }
+    document.getElementById('promptInput').value = basePrompt;
+    sendPromptMessage(null);
+    setTimeout(step, 4000);
+  }
+  step();
+}
+
 function runEconomyWithFallback(aiMsg, queueModels, historySlice, webCtx, signal, continueFromRespKey) {
   var idx = 0;
   function tryNext() {
@@ -1699,7 +1727,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.9 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.10 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -1979,6 +2007,15 @@ function renderAttachments() {
         renderAttachments();
       };
       chip.appendChild(nextBtn);
+
+      var autoAllBtn = document.createElement('button');
+      autoAllBtn.type = 'button';
+      autoAllBtn.className = 'btn-sm btn-primary';
+      autoAllBtn.style.padding = '1px 7px';
+      autoAllBtn.textContent = '▶ Все';
+      autoAllBtn.title = 'Отправить оставшиеся части по очереди';
+      autoAllBtn.onclick = runAutoSendRemainingChunks;
+      chip.appendChild(autoAllBtn);
     }
 
     var del = document.createElement('button');
@@ -2178,7 +2215,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.9',
+      version: 'AIbox-4.8.10',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
