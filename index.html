@@ -636,7 +636,7 @@ function stripModelThinking(text) {
       var trimmed = lines[i].trim();
       if (!trimmed) continue;
       if (/^(?:[\*\-]|\d+\.)\s+\*?[A-Za-z"]/.test(trimmed)) continue;
-      if (/^(?:\*{0,2}[А-ЯЁ#]|[0-9]+\.\s+\*{0,2}[А-ЯЁ])/.test(trimmed)) {
+      if (/^(?:\*{0,2}[А-ЯЁ#]|[0-9]+\.\s+\*{0,2}[А-ЯЁ])/.test(trimmed) && !/^\*\s+/.test(trimmed)) {
         cleanStartIdx = i;
         break;
       }
