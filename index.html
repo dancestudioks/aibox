@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.5 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.6 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.5</span>
+    <span class="brand">AIbox v4.8.6</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -656,6 +656,7 @@ if (/^\s*(?:[\*\-]|\d+\.)\s+\*?[A-Za-z]/.test(s)) {
       }
     }
   }
+  s = s.replace(/([а-яёa-z0-9.!?])(?=(?:Я — модель|Я — большая языковая модель))/g, '$1\n\n');
   return s.trim();
 }
 
@@ -994,6 +995,7 @@ function executeSingleGatewayCall(modelObj, chatMessages, webContext, abortSigna
         text: validText,
         providerId: prov,
         modelId: modelObj.id,
+        usedModel: gw.usedModel || parsed.model || modelObj.id,
         finishReason: finishReason,
         usage: usage,
         requestId: parsed.id || null,
@@ -1304,6 +1306,7 @@ function executeSingleModelAttempt(aiMsg, modelObj, historySlice, webCtx, signal
     .then(function(res) {
       if (rObj.attemptId !== myAttempt) return false;
       rObj.text = res.text;
+      rObj.usedModel = res.usedModel || '';
       rObj.status = (res.finishReason === 'length') ? 'incomplete' : 'done';
       rObj.warnings = (rObj.warnings || new Array()).concat(res.warnings || new Array());
       rObj.usage = res.usage;
@@ -1642,7 +1645,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.5 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.6 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -1697,7 +1700,7 @@ function renderMessages(preserveScroll) {
         col.className = 'compare-col';
         var colHdr = document.createElement('div');
         colHdr.style.cssText = 'font-weight:600;font-size:13px;margin-bottom:6px;';
-        colHdr.textContent = getRespStatusIcon(r.status) + ' ' + r.label + ' [' + r.billing + ']';
+        colHdr.textContent = getRespStatusIcon(r.status) + ' ' + r.label + ' [' + r.billing + ']' + (r.usedModel ? (' • ' + r.usedModel) : '');
         col.appendChild(colHdr);
 
         var bodyDiv = document.createElement('div');
@@ -1772,7 +1775,7 @@ function renderMessages(preserveScroll) {
       var tokTxt = (curResp.usage && (curResp.usage.inputTokens || curResp.usage.outputTokens))
         ? ('Токены: ' + (curResp.usage.inputTokens || '?') + ' → ' + (curResp.usage.outputTokens || '?'))
         : 'Токены: не переданы API';
-      meta.appendChild(document.createTextNode('Тариф: ' + curResp.billing + ' • ' + tokTxt));
+      meta.appendChild(document.createTextNode('Тариф: ' + curResp.billing + (curResp.usedModel ? (' • Модель: ' + curResp.usedModel) : '') + ' • ' + tokTxt));
 
       var actBtns = document.createElement('div');
       actBtns.style.display = 'flex';
@@ -2121,7 +2124,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.5',
+      version: 'AIbox-4.8.6',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
