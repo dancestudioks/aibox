@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AIbox v4.8.8 — Мульти-ИИ агрегатор</title>
+<title>AIbox v4.8.9 — Мульти-ИИ агрегатор</title>
 <style>
 :root {
   --bg: #0f172a;
@@ -171,7 +171,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <div class="app-shell">
   <header>
     <button type="button" class="btn-sm" id="toggleSidebarBtn" aria-label="Меню чатов">☰</button>
-    <span class="brand">AIbox v4.8.8</span>
+    <span class="brand">AIbox v4.8.9</span>
 
     <select id="sendModeSelect" aria-label="Режим отправки">
       <option value="economy">⚡ Экономный (авто-резерв)</option>
@@ -334,6 +334,17 @@ var MODEL_REGISTRY = [
   { id: 'deepseek-v4.1-flash-1017:free', provider: 'unorouter', label: 'UnoRouter • DeepSeek Авто-каскад (:free)', billing: 'free', maxChars: 24000, enabled: true, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'mistral-small-latest', provider: 'mistral', label: 'Mistral Small', billing: 'free', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' },
   { id: 'llama3.2', provider: 'local', label: 'Ollama • Локальная модель', billing: 'local', maxChars: 32000, enabled: false, status: 'untested', pauseUntil: 0, lastError: '' }
+];
+var IQ_ORDER = [
+  'gemini-4-hydrogen',
+  'deepseek-v4.1-flash-1017:free',
+  'deepseek/deepseek-r1:free',
+  'command-a-03-2025',
+  'gemma-3-27b-it',
+  'openai/qwen3.8-27b',
+  'mistral-small-latest',
+  'yandexgpt-lite',
+  'llama3.2'
 ];
 
 var appState = {
@@ -1138,6 +1149,10 @@ function getEligibleModels(mode) {
     if (m.pauseUntil && m.pauseUntil > now) return false;
     var hasKey = !!(appState.keys[m.provider] && String(appState.keys[m.provider]).trim());
     return hasKey;
+  }).sort(function(a, b) {
+    var ia = IQ_ORDER.indexOf(a.id);
+    var ib = IQ_ORDER.indexOf(b.id);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
   });
 }
 
@@ -1684,7 +1699,7 @@ function renderMessages(preserveScroll) {
   if (!chat || !chat.messages.length) {
     var empty = document.createElement('div');
     empty.style.cssText = 'margin:auto;text-align:center;color:var(--muted);max-width:460px;line-height:1.5;';
-    empty.innerHTML = '<h3>AIbox v4.8.8 готов к работе</h3>' +
+    empty.innerHTML = '<h3>AIbox v4.8.9 готов к работе</h3>' +
       '<p style="font-size:13.5px;"><b>⚡ Экономный:</b> тратит квоту одной бесплатной модели, при сбое переходит на резерв.<br>' +
       '<b>⚖️ Сравнение:</b> опрашивает все отмеченные модели рядом (Groq, Cohere, Google Gemma, YandexGPT, OpenRouter).<br>' +
       '<b>🔍 Проверка:</b> 1-я модель отвечает, 2-я проверяет решение на ошибки.</p>';
@@ -2163,7 +2178,7 @@ function bindEvents() {
   document.getElementById('exportBtn').onclick = function() {
     var exportData = {
       exportedAt: new Date().toISOString(),
-      version: 'AIbox-4.8.8',
+      version: 'AIbox-4.8.9',
       chats: appState.chats
     };
     downloadCodeFile('AIbox_history_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(exportData, null, 2));
